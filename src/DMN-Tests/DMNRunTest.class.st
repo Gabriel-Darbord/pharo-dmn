@@ -54,11 +54,12 @@ DMNRunTest >> testLimit [
 
 { #category : 'tests' }
 DMNRunTest >> testMissingInput [
+	"Input data without a value are null."
 
 	| run |
 	run := (self modelWith: 'x = null' type: 'boolean') runWith: {  }.
 	self assert: (run valueOf: 'y').
-	self deny: (run hasValueOf: 'x')
+	self assert: (run valueOf: 'x') equals: nil
 ]
 
 { #category : 'tests' }

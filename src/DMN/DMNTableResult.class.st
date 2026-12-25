@@ -3,26 +3,23 @@ I tell what a decision table did in a run: the values of the inputs, the rules t
 
 	result := table runWith: { 'Age' -> 40 }.
 	result matches. ""the rules that match""
-	result value
+	result value.
+	result explanation ""all of this as a text""
 
 Instance Variables
 	table: a DMNDecisionTable
-	path: the elements around the table when it ran, as a String
 	inputs: an Array with the value of each input
 	rules: an Array of DMNRuleResult
 	value: the value of the table
-	problem: why there is no value, or nil
 "
 Class {
 	#name : 'DMNTableResult',
 	#superclass : 'Object',
 	#instVars : [
 		'table',
-		'path',
 		'inputs',
 		'rules',
-		'value',
-		'problem'
+		'value'
 	],
 	#category : 'DMN-Running',
 	#package : 'DMN',
@@ -51,6 +48,34 @@ DMNTableResult >> evaluateIn: aFEELScope [
 		         ifEmpty: [ table defaultIn: aFEELScope ]
 		         ifNotEmpty: [ :matches | table hitPolicy valueOf: matches in: aFEELScope ].
 	^ value
+]
+
+{ #category : 'printing' }
+DMNTableResult >> explainOn: aStream indent: anInteger [
+
+	aStream
+		tab: anInteger;
+		<< 'the table gives ';
+		<< (FEELType shortTextOf: value).
+	table inputs with: inputs do: [ :input :each |
+			aStream
+				cr;
+				tab: anInteger + 1;
+				<< input heading;
+				<< ' is ';
+				<< (FEELType shortTextOf: each) ].
+	rules do: [ :each |
+			aStream
+				cr;
+				tab: anInteger + 1.
+			each explainOn: aStream ]
+]
+
+{ #category : 'printing' }
+DMNTableResult >> explanation [
+	"Answer a text with the inputs, every rule and every cell."
+
+	^ String streamContents: [ :stream | self explainOn: stream indent: 0 ]
 ]
 
 { #category : 'accessing' }

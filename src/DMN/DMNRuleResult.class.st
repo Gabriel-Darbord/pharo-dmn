@@ -23,6 +23,16 @@ Class {
 	#tag : 'Running'
 }
 
+{ #category : 'printing' }
+DMNRuleResult >> cellTexts [
+	"The text of each condition, with what it says to its input."
+
+	^ rule conditions with: cells collect: [ :condition :cell |
+			  '{1} -> {2}' format: {
+					  condition trimBoth.
+					  (self wordFor: cell) } ]
+]
+
 { #category : 'accessing' }
 DMNRuleResult >> cells [
 	"For each condition true, false, or nil where FEEL has no answer."
@@ -41,6 +51,15 @@ DMNRuleResult >> evaluate [
 		           rule results
 			           with: rule owner outputs asArray
 			           collect: [ :result :output | output check: (result valueIn: scope) in: scope ] ]
+]
+
+{ #category : 'printing' }
+DMNRuleResult >> explainOn: aStream [
+
+	aStream << 'rule '.
+	aStream print: self number.
+	aStream << self verdict << ': '.
+	self cellTexts do: [ :each | aStream << each ] separatedBy: [ aStream << ', ' ]
 ]
 
 { #category : 'testing' }
@@ -127,4 +146,23 @@ DMNRuleResult >> value [
 	context := OrderedDictionary new.
 	rule owner outputs with: results do: [ :output :value | context at: output name put: value ].
 	^ context
+]
+
+{ #category : 'printing' }
+DMNRuleResult >> verdict [
+
+	isSelected ifTrue: [ ^ ' matches, and is taken' ].
+	^ self isMatch
+		  ifTrue: [ ' matches' ]
+		  ifFalse: [ '' ]
+]
+
+{ #category : 'printing' }
+DMNRuleResult >> wordFor: aBoolean [
+	"What a cell says to its input."
+
+	aBoolean ifNil: [ ^ 'no answer' ].
+	^ aBoolean
+		  ifTrue: [ 'yes' ]
+		  ifFalse: [ 'no' ]
 ]

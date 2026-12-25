@@ -114,6 +114,21 @@ DMNRun >> model [
 	^ model
 ]
 
+{ #category : 'accessing' }
+DMNRun >> resultOf: aName [
+	"Answer a DMNNodeResult, which tells why the node has its value."
+
+	^ self resultOfNode: (model nodeNamed: aName)
+]
+
+{ #category : 'accessing' }
+DMNRun >> resultOfNode: aDMNNode [
+
+	^ DMNNodeResult new
+		  setNode: aDMNNode run: self;
+		  yourself
+]
+
 { #category : 'initialization' }
 DMNRun >> setModel: aDMNModel [
 
@@ -127,13 +142,11 @@ DMNRun >> tables [
 	^ tables
 ]
 
-{ #category : 'tables' }
+{ #category : 'accessing' }
 DMNRun >> tablesOf: aName [
 	"The results of the tables that are a part of the decision or of the function with this name."
 
-	| node |
-	node := model nodeNamed: aName.
-	^ tables select: [ :each | each node == node ]
+	^ (self resultOf: aName) tables
 ]
 
 { #category : 'accessing' }
