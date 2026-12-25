@@ -1,0 +1,73 @@
+"
+I test functions: the ones of the library, those that an expression defines, and those that the host adds.
+"
+Class {
+	#name : 'FEELFunctionTest',
+	#superclass : 'FEELTestCase',
+	#category : 'DMN-Tests-FEEL',
+	#package : 'DMN-Tests',
+	#tag : 'FEEL'
+}
+
+{ #category : 'tests' }
+FEELFunctionTest >> testAFunctionCanBeCalledFromPharo [
+
+	| function |
+	function := FEEL evaluate: 'function(a: number, b: number) a * b'.
+	self assert: (function valueWithArguments: #( 3 4 )) equals: 12
+]
+
+{ #category : 'tests' }
+FEELFunctionTest >> testAFunctionOfJavaDoesNotRun [
+
+	self
+		assertReasonOf:
+		(FEEL expression: '{f: function(x) external {java: {class: "java.lang.Math", method signature: "cos(double)"}}, r: f(1)}.r')
+		hasText: 'external'
+]
+
+{ #category : 'tests' }
+FEELFunctionTest >> testAFunctionOfTheHost [
+
+	self
+		assert: (FEEL
+				 evaluate: 'reverse text("abc") + "!"'
+				 with: { ('reverse text' -> (FEELFunction named: 'reverse text' parameters: #( 'text' ) do: [ :text | text reversed ])) })
+		equals: 'cba!'
+]
+
+{ #category : 'tests' }
+FEELFunctionTest >> testAFunctionOfTheHostWithTypes [
+
+	| expression called |
+	called := false.
+	expression := FEEL expression: 'twice("a")'.
+	expression at: 'twice' put: (FEELFunction
+			 named: 'twice'
+			 parameters: #( 'n' )
+			 types: { FEELType number }
+			 do: [ :n |
+					 called := true.
+					 n * 2 ]).
+	self assertReasonOf: expression hasText: 'number'.
+	self deny: called
+]
+
+{ #category : 'tests' }
+FEELFunctionTest >> testAWrongArgumentHasAReason [
+
+	self assertReasonOf: (FEEL expression: 'upper case(12)') hasText: 'string'
+]
+
+{ #category : 'tests' }
+FEELFunctionTest >> testNamedArguments [
+
+	self assert: (FEEL evaluate: 'substring(start position: 2, string: "hello")') equals: 'ello'.
+	self assert: (FEEL evaluate: '{f: function(a, b) a - b, r: f(b: 1, a: 5)}.r') equals: 4
+]
+
+{ #category : 'tests' }
+FEELFunctionTest >> testSortTakesAFunction [
+
+	self assert: (FEEL evaluate: 'sort([3, 1, 2], function(a, b) a > b)') equals: #( 3 2 1 ) asFEELValue
+]
