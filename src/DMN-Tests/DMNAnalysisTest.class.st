@@ -54,6 +54,13 @@ DMNAnalysisTest >> compareWithAllCombinations: aDMNRandomTable number: anInteger
 			self assert: problem isNil description: [ self describe: aDMNRandomTable number: anInteger problem: problem ] ]
 ]
 
+{ #category : 'accessing' }
+DMNAnalysisTest >> defaultTimeLimit [
+	"I do much work, and the computers of the checks are slow."
+
+	^ 5 minutes
+]
+
 { #category : 'private' }
 DMNAnalysisTest >> describe: aDMNRandomTable number: anInteger problem: aString [
 

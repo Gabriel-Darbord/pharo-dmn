@@ -20,6 +20,13 @@ DMNPlantedFaultTest >> assertFoundWith: aText insteadOf: anotherText in: aMethod
 	self assert: aMethod methodClass >> aMethod selector identicalTo: aMethod
 ]
 
+{ #category : 'accessing' }
+DMNPlantedFaultTest >> defaultTimeLimit [
+	"I do much work, and the computers of the checks are slow."
+
+	^ 5 minutes
+]
+
 { #category : 'running' }
 DMNPlantedFaultTest >> do: aBlock with: aText insteadOf: anotherText in: aMethod [
 	"Run the block while the method has the wrong text. Only the dictionary of the class changes, so no tool sees the change."

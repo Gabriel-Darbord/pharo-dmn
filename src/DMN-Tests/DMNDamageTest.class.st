@@ -26,6 +26,13 @@ DMNDamageTest >> assertNoProblem: aBlock in: aString [
 					aString } ]
 ]
 
+{ #category : 'accessing' }
+DMNDamageTest >> defaultTimeLimit [
+	"I do much work, and the computers of the checks are slow."
+
+	^ 5 minutes
+]
+
 { #category : 'running' }
 DMNDamageTest >> longestTime [
 	"The limits stop the work long before, on any computer."

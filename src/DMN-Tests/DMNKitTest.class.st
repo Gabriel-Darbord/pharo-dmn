@@ -52,10 +52,3 @@ DMNKitTest >> testCase [
 
 	kitCase exception ifNil: [ self assert: kitCase problem equals: nil ] ifNotNil: [ self deny: kitCase problem equals: nil ]
 ]
-
-{ #category : 'accessing' }
-DMNKitTest >> timeLimit [
-	"All cases together share the time of a class in some runners."
-
-	^ 5 minutes
-]
