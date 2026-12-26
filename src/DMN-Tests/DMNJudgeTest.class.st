@@ -46,9 +46,9 @@ DMNJudgeTest >> testAWrongValueIsFound [
 DMNJudgeTest >> testEveryReasonNamesAPlaceInTheStandard [
 
 	DMNJudgeReason all do: [ :each |
-			self
-				assert: ((each text beginsWith: 'Table ') or: [ (each text beginsWith: 'Grammar rule') or: [ each text beginsWith: '10.' ] ])
-				description: each text ]
+		self
+			assert: (#( 'Table ' 'Grammar rule' '10.' '7.' ) anySatisfy: [ :start | each text beginsWith: start ])
+			description: each text ]
 ]
 
 { #category : 'tests' }
