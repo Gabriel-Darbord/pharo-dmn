@@ -17,6 +17,14 @@ Class {
 	#tag : 'Functions'
 }
 
+{ #category : 'accessing' }
+FEELBuiltin >> feelType [
+
+	^ FEELOverloadedType new
+		  setChoices: (signatures collect: [ :each | FEELType functionFrom: each types to: each resultType ]);
+		  yourself
+]
+
 { #category : 'initialization' }
 FEELBuiltin >> setSignatures: someSignatures [
 

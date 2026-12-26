@@ -35,10 +35,13 @@ FEELLibrary class >> cleanUp [
 
 { #category : 'private' }
 FEELLibrary class >> collectFunctions [
+	"The order of the pragmas is not the same in every version of Pharo."
 
-	| signatures |
+	| signatures pragmas |
 	signatures := OrderedDictionary new.
-	(Pragma allNamed: #feel:with:answers: in: self) do: [ :each |
+	pragmas := (Pragma allNamed: #feel:with:answers: in: self) sorted:
+		           [ :each | each methodSelector ] ascending , [ :each | each argumentAt: 2 ] ascending.
+	pragmas do: [ :each |
 		(signatures at: (each argumentAt: 1) ifAbsentPut: [ OrderedCollection new ]) add: (FEELSignature pragma: each) ].
 	^ signatures associations collect: [ :each | each key -> (self functionNamed: each key signatures: each value) ] as: Dictionary
 ]
@@ -52,10 +55,10 @@ FEELLibrary class >> functionNamed: aName [
 
 { #category : 'private' }
 FEELLibrary class >> functionNamed: aName signatures: someSignatures [
-	"The signature with the fewest parameters is tried first."
+	"The signature with the fewest parameters is tried first. Others keep their order."
 
 	| sorted |
-	sorted := someSignatures sorted: [ :a :b | a parameters size < b parameters size ].
+	sorted := someSignatures sorted: [ :a :b | a parameters size <= b parameters size ].
 	^ (FEELBuiltin new
 		   setName: aName
 		   parameters: sorted last parameters

@@ -104,3 +104,12 @@ FEELFunctionTest >> testStringJoinKeepsEmptyStrings [
 
 	self assert: (FEEL evaluate: 'string join(["", "a", "", "b"], "-")') equals: '-a--b'
 ]
+
+{ #category : 'tests' }
+FEELFunctionTest >> testTypeOfAFunctionWithSeveralSignatures [
+	"abs takes a number or a duration, so it may stand for a function of either."
+
+	self assert: (FEEL evaluate: 'abs instance of function<number> -> number') equals: true.
+	self assert: (FEEL evaluate: 'abs instance of function<years and months duration> -> years and months duration') equals: true.
+	self assert: (FEEL evaluate: 'abs instance of function<string> -> number') equals: false
+]
