@@ -153,12 +153,12 @@ FEELNode >> text [
 
 { #category : 'evaluating' }
 FEELNode >> valueIn: aFEELScope [
-	"Answer my value. An operation that fails gives null, and the run keeps the reason."
+	"Answer my value. An operation that fails gives null, and the run keeps the reason. An error of a function of the program may have no text of its own."
 
 	aFEELScope run step.
 	^ [ self evaluateIn: aFEELScope ]
 		  on: FEELFailure , ArithmeticError
-		  do: [ :failure | self fail: failure messageText in: aFEELScope ]
+		  do: [ :failure | self fail: (failure messageText ifEmpty: [ failure class name ]) in: aFEELScope ]
 ]
 
 { #category : 'analysis' }

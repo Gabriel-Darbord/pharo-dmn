@@ -9,6 +9,14 @@ Class {
 	#tag : 'FEEL'
 }
 
+{ #category : 'helpers' }
+FEELFunctionTest >> call: aBlock [
+
+	^ (FEEL expression: 'own()')
+		  at: 'own' put: (FEELFunction named: 'own' parameters: #(  ) do: aBlock);
+		  yourself
+]
+
 { #category : 'tests' }
 FEELFunctionTest >> testAFunctionCanBeCalledFromPharo [
 
@@ -57,6 +65,15 @@ FEELFunctionTest >> testAFunctionOfTheHostWithTypes [
 FEELFunctionTest >> testAWrongArgumentHasAReason [
 
 	self assertReasonOf: (FEEL expression: 'upper case(12)') hasText: 'string'
+]
+
+{ #category : 'tests' }
+FEELFunctionTest >> testFailureOfAnOwnFunction [
+	"A failure and a wrong division give null. Another error is a bug of the program, which must see it."
+
+	self assertReasonOf: (self call: [ FEELFailure signal: 'The shop is closed' ]) hasText: 'The shop is closed'.
+	self assertReasonOf: (self call: [ 1 / 0 ]) hasText: 'ZeroDivide'.
+	self should: [ (self call: [ nil foo ]) value ] raise: MessageNotUnderstood
 ]
 
 { #category : 'tests' }

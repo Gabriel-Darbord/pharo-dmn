@@ -1,5 +1,5 @@
 "
-I run one case of the official kit. My suite is made from the files in the folder `tck`: it has one test for each case of the compliance levels 2 and 3, and nobody writes one by hand. A case in the list of exceptions must fail: when it passes, it does not belong there any longer.
+I run one case of the official kit. My suite is made from the files in the folder `tck`: it has one test for each case, and nobody writes one by hand. A case in the list of exceptions must fail: when it passes, it does not belong there any longer.
 
 	DMNKitTest suite run.
 	(DMNKitTest kitCase: (DMNKit new caseNamed: '0001-input-data-string-test-01/001')) run

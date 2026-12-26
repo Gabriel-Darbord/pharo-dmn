@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dmn:definitions xmlns:dmn="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:di="http://www.omg.org/spec/DMN/20180521/DI/" id="definitions_ticket" name="Ticket price" namespace="https://example.org/ticket">
+  <dmn:decision id="decision_price" name="Price">
+    <dmn:variable id="decision_price_variable" name="Price" typeRef="number" />
+    <dmn:informationRequirement id="needs_age">
+      <dmn:requiredInput href="#data_age" />
+    </dmn:informationRequirement>
+    <dmn:informationRequirement id="needs_member">
+      <dmn:requiredInput href="#data_member" />
+    </dmn:informationRequirement>
+    <dmn:decisionTable id="table_price">
+      <dmn:input id="input_age" label="Age">
+        <dmn:inputExpression id="expression_age" typeRef="number">
+          <dmn:text>Age</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:input id="input_member" label="Member">
+        <dmn:inputExpression id="expression_member" typeRef="boolean">
+          <dmn:text>Member</dmn:text>
+        </dmn:inputExpression>
+      </dmn:input>
+      <dmn:output id="output_price" label="Price" name="Price" typeRef="number" />
+      <dmn:rule id="rule_1">
+        <dmn:inputEntry id="rule_1_age">
+          <dmn:text>&lt; 18</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="rule_1_member">
+          <dmn:text></dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="rule_1_price">
+          <dmn:text>5</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="rule_2">
+        <dmn:inputEntry id="rule_2_age">
+          <dmn:text>[18..65)</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="rule_2_member">
+          <dmn:text>true</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="rule_2_price">
+          <dmn:text>8</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="rule_3">
+        <dmn:inputEntry id="rule_3_age">
+          <dmn:text>[18..65)</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="rule_3_member">
+          <dmn:text>false</dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="rule_3_price">
+          <dmn:text>10</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+      <dmn:rule id="rule_4">
+        <dmn:inputEntry id="rule_4_age">
+          <dmn:text>&gt;= 65</dmn:text>
+        </dmn:inputEntry>
+        <dmn:inputEntry id="rule_4_member">
+          <dmn:text></dmn:text>
+        </dmn:inputEntry>
+        <dmn:outputEntry id="rule_4_price">
+          <dmn:text>7</dmn:text>
+        </dmn:outputEntry>
+      </dmn:rule>
+    </dmn:decisionTable>
+  </dmn:decision>
+  <dmn:inputData id="data_age" name="Age">
+    <dmn:variable id="data_age_variable" name="Age" typeRef="number" />
+  </dmn:inputData>
+  <dmn:inputData id="data_member" name="Member">
+    <dmn:variable id="data_member_variable" name="Member" typeRef="boolean" />
+  </dmn:inputData>
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="diagram_ticket">
+      <dmndi:DMNShape id="shape_price" dmnElementRef="decision_price">
+        <dc:Bounds height="80" width="180" x="240" y="100" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="shape_age" dmnElementRef="data_age">
+        <dc:Bounds height="45" width="125" x="180" y="260" />
+      </dmndi:DMNShape>
+      <dmndi:DMNShape id="shape_member" dmnElementRef="data_member">
+        <dc:Bounds height="45" width="125" x="355" y="260" />
+      </dmndi:DMNShape>
+      <dmndi:DMNEdge id="edge_age" dmnElementRef="needs_age">
+        <di:waypoint x="243" y="260" />
+        <di:waypoint x="300" y="180" />
+      </dmndi:DMNEdge>
+      <dmndi:DMNEdge id="edge_member" dmnElementRef="needs_member">
+        <di:waypoint x="418" y="260" />
+        <di:waypoint x="360" y="180" />
+      </dmndi:DMNEdge>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</dmn:definitions>
