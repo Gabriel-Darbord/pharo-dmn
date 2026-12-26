@@ -115,6 +115,12 @@ FEELLibrary >> all: booleans [
 	^ (booleans includes: nil) ifFalse: [ true ]
 ]
 
+{ #category : 'range functions' }
+FEELLibrary >> answer: aBoolean about: aValue and: another [
+
+	^ aBoolean ifNil: [ self refuseOrderOf: aValue and: another ]
+]
+
 { #category : 'list functions' }
 FEELLibrary >> any: booleans [
 
@@ -142,6 +148,14 @@ FEELLibrary >> askFunction: aFunction with: aValue and: another [
 	^ (FEELType boolean includes: answer)
 		  ifTrue: [ answer ]
 		  ifFalse: [ self refuse: aFunction title , ' answers no boolean' ]
+]
+
+{ #category : 'range functions' }
+FEELLibrary >> both: aBoolean and: another [
+	"The and of FEEL, where nil is no answer. An end that a range such as (< 10) does not have gives nil."
+
+	(aBoolean == false or: [ another == false ]) ifTrue: [ ^ false ].
+	^ aBoolean ifNotNil: [ another ]
 ]
 
 { #category : 'number functions' }
@@ -276,10 +290,25 @@ FEELLibrary >> durationFrom: aString [
 	^ (FEELTemporalReader on: aString) duration
 ]
 
-{ #category : 'private' }
-FEELLibrary >> end: aValue before: another [
+{ #category : 'range functions' }
+FEELLibrary >> either: aBoolean or: another [
 
-	^ (FEELType is: aValue lessThan: another) ifNil: [ self refuseOrderOf: aValue and: another ]
+	(aBoolean == true or: [ another == true ]) ifTrue: [ ^ true ].
+	^ aBoolean ifNotNil: [ another ]
+]
+
+{ #category : 'range functions' }
+FEELLibrary >> end: first isNotAfter: second [
+
+	^ self
+		  either: (FEELType is: first end lessThan: second end)
+		  or: (self both: (second endIncluded or: [ first endIncluded not ]) and: (FEELType is: first end equalTo: second end))
+]
+
+{ #category : 'range functions' }
+FEELLibrary >> endOf: first isLike: second [
+
+	^ self both: first endIncluded = second endIncluded and: (FEELType is: first end equalTo: second end)
 ]
 
 { #category : 'context functions' }
@@ -299,7 +328,7 @@ FEELLibrary >> entriesOf: aContext [
 FEELLibrary >> even: aNumber [
 
 	<feel: 'even' with: 'number: number' answers: 'boolean'>
-	^ aNumber even
+	^ (self refuseFractionIn: aNumber) even
 ]
 
 { #category : 'number functions' }
@@ -449,12 +478,6 @@ FEELLibrary >> is: aValue after: another [
 	^ self is: another before: aValue
 ]
 
-{ #category : 'private' }
-FEELLibrary >> is: aValue at: another [
-
-	^ (FEELType is: aValue equalTo: another) ifNil: [ self refuseOrderOf: aValue and: another ]
-]
-
 { #category : 'range functions' }
 FEELLibrary >> is: aValue before: another [
 
@@ -465,21 +488,28 @@ FEELLibrary >> is: aValue before: another [
 	| first second |
 	first := self rangeOf: aValue.
 	second := self rangeOf: another.
-	^ (self end: first end before: second start) or: [
-		  (first endIncluded and: [ second startIncluded ]) not and: [ self is: first end at: second start ] ]
+	^ self
+		  answer: (self
+				   either: (FEELType is: first end lessThan: second start)
+				   or: (self both: (first endIncluded and: [ second startIncluded ]) not and: (FEELType is: first end equalTo: second start)))
+		  about: aValue
+		  and: another
 ]
 
 { #category : 'range functions' }
 FEELLibrary >> is: aValue coincidingWith: another [
+	"A point and a range cannot coincide."
 
 	<feel: 'coincides' with: 'point1: any, point2: any' answers: 'boolean'>
 	<feel: 'coincides' with: 'range1: range, range2: range' answers: 'boolean'>
 	| first second |
+	(self isRange: aValue) = (self isRange: another) ifFalse: [ self refuseOrderOf: aValue and: another ].
 	first := self rangeOf: aValue.
 	second := self rangeOf: another.
-	^ (self is: first start at: second start) and: [
-			  (self is: first end at: second end) and: [
-				  first startIncluded = second startIncluded and: [ first endIncluded = second endIncluded ] ] ]
+	^ self
+		  answer: (self both: (self startOf: first isLike: second) and: (self endOf: first isLike: second))
+		  about: aValue
+		  and: another
 ]
 
 { #category : 'range functions' }
@@ -495,10 +525,15 @@ FEELLibrary >> is: aValue finishing: aRange [
 
 	<feel: 'finishes' with: 'point: any, range: range' answers: 'boolean'>
 	<feel: 'finishes' with: 'range1: range, range2: range' answers: 'boolean'>
-	| first |
+	| isAtEnd first |
 	first := self rangeOf: aValue.
-	^ (self is: first end at: aRange end) and: [
-		  first endIncluded = aRange endIncluded and: [ (self range: first startsBefore: aRange) not ] ]
+	isAtEnd := self endOf: first isLike: aRange.
+	^ self
+		  answer: ((self isRange: aValue)
+				   ifTrue: [ self both: isAtEnd and: (self start: aRange isNotAfter: first) ]
+				   ifFalse: [ isAtEnd ])
+		  about: aValue
+		  and: aRange
 ]
 
 { #category : 'context functions' }
@@ -518,10 +553,21 @@ FEELLibrary >> is: aValue starting: aRange [
 
 	<feel: 'starts' with: 'point: any, range: range' answers: 'boolean'>
 	<feel: 'starts' with: 'range1: range, range2: range' answers: 'boolean'>
-	| first |
+	| isAtStart first |
 	first := self rangeOf: aValue.
-	^ (self is: first start at: aRange start) and: [
-		  first startIncluded = aRange startIncluded and: [ (self range: aRange endsBefore: first) not ] ]
+	isAtStart := self startOf: first isLike: aRange.
+	^ self
+		  answer: ((self isRange: aValue)
+				   ifTrue: [ self both: isAtStart and: (self end: first isNotAfter: aRange) ]
+				   ifFalse: [ isAtStart ])
+		  about: aValue
+		  and: aRange
+]
+
+{ #category : 'range functions' }
+FEELLibrary >> isRange: aValue [
+
+	^ FEELType range includes: aValue
 ]
 
 { #category : 'string functions' }
@@ -529,12 +575,10 @@ FEELLibrary >> join: someStrings with: delimiter [
 	"A null in the list counts for nothing."
 
 	<feel: 'string join' with: 'list: strings, delimiter: string!?' answers: 'string'>
-	| separator |
-	separator := delimiter ifNil: [ '' ].
 	^ String streamContents: [ :stream |
-			  someStrings select: [ :each | each isNotNil ] thenDo: [ :each |
-					  stream position = 0 ifFalse: [ stream nextPutAll: (run written: separator) ].
-					  stream nextPutAll: (run written: each) ] ]
+			  (someStrings select: [ :each | each isNotNil ])
+				  do: [ :each | stream nextPutAll: (run written: each) ]
+				  separatedBy: [ delimiter ifNotNil: [ stream nextPutAll: (run written: delimiter) ] ] ]
 ]
 
 { #category : 'list functions' }
@@ -568,12 +612,10 @@ FEELLibrary >> lowerCase: aString [
 ]
 
 { #category : 'list functions' }
-FEELLibrary >> mean: aList [
+FEELLibrary >> mean: numbers [
 
-	<feel: 'mean' with: 'list...: list' answers: 'any'>
-	| sum |
-	sum := self sum: aList.
-	^ sum feelType divide: sum by: aList size asDecimal
+	<feel: 'mean' with: 'list...: numbers' answers: 'number'>
+	^ (self sum: numbers) / numbers size asDecimal
 ]
 
 { #category : 'list functions' }
@@ -695,7 +737,7 @@ FEELLibrary >> numberIn: text of: aString [
 FEELLibrary >> odd: aNumber [
 
 	<feel: 'odd' with: 'number: number' answers: 'boolean'>
-	^ aNumber odd
+	^ (self refuseFractionIn: aNumber) odd
 ]
 
 { #category : 'string functions' }
@@ -760,13 +802,6 @@ FEELLibrary >> product: numbers [
 	^ numbers inject: 1 asDecimal into: [ :product :each | product * each ]
 ]
 
-{ #category : 'private' }
-FEELLibrary >> range: first endsBefore: second [
-
-	^ (self end: first end before: second end) or: [
-		  second endIncluded and: [ first endIncluded not and: [ self is: first end at: second end ] ] ]
-]
-
 { #category : 'range functions' }
 FEELLibrary >> range: aRange finishedBy: aValue [
 
@@ -782,14 +817,20 @@ FEELLibrary >> range: aRange includes: aValue [
 	<feel: 'includes' with: 'range1: range, range2: range' answers: 'boolean'>
 	| second |
 	second := self rangeOf: aValue.
-	^ (self range: second startsBefore: aRange) not and: [ (self range: aRange endsBefore: second) not ]
+	^ self
+		  answer: (self both: (self start: aRange isNotAfter: second) and: (self end: second isNotAfter: aRange))
+		  about: aRange
+		  and: aValue
 ]
 
 { #category : 'range functions' }
 FEELLibrary >> range: first meets: second [
 
 	<feel: 'meets' with: 'range1: range, range2: range' answers: 'boolean'>
-	^ (self is: first end at: second start) and: [ first endIncluded and: [ second startIncluded ] ]
+	^ self
+		  answer: (self both: (first endIncluded and: [ second startIncluded ]) and: (FEELType is: first end equalTo: second start))
+		  about: first
+		  and: second
 ]
 
 { #category : 'range functions' }
@@ -803,7 +844,7 @@ FEELLibrary >> range: first metBy: second [
 FEELLibrary >> range: first overlaps: second [
 
 	<feel: 'overlaps' with: 'range1: range, range2: range' answers: 'boolean'>
-	^ (self is: first before: second) not and: [ (self is: second before: first) not ]
+	^ self answer: (self both: (self range: first reaches: second) and: (self range: second reaches: first)) about: first and: second
 ]
 
 { #category : 'range functions' }
@@ -819,8 +860,27 @@ FEELLibrary >> range: first overlapsBefore: second [
 	"The first starts before the second does, and ends inside of it."
 
 	<feel: 'overlaps before' with: 'range1: range, range2: range' answers: 'boolean'>
-	^ (self range: first startsBefore: second) and: [
-		  (self range: first overlaps: second) and: [ (self range: second endsBefore: first) not ] ]
+	| startsBefore |
+	startsBefore := self
+		                either: (FEELType is: first start lessThan: second start)
+		                or:
+		                (self
+			                 both: (first startIncluded and: [ second startIncluded not ])
+			                 and: (FEELType is: first start equalTo: second start)).
+	^ self
+		  answer:
+		  (self both: startsBefore and: (self both: (self range: first reaches: second) and: (self end: first isNotAfter: second)))
+		  about: first
+		  and: second
+]
+
+{ #category : 'range functions' }
+FEELLibrary >> range: first reaches: second [
+	"Say whether the first goes on until the start of the second, or answer nil."
+
+	^ self
+		  either: (FEELType is: second start lessThan: first end)
+		  or: (self both: (first endIncluded and: [ second startIncluded ]) and: (FEELType is: first end equalTo: second start))
 ]
 
 { #category : 'range functions' }
@@ -831,38 +891,29 @@ FEELLibrary >> range: aRange startedBy: aValue [
 	^ self is: aValue starting: aRange
 ]
 
-{ #category : 'private' }
-FEELLibrary >> range: first startsBefore: second [
-
-	^ (self end: first start before: second start) or: [
-		  first startIncluded and: [ second startIncluded not and: [ self is: first start at: second start ] ] ]
-]
-
 { #category : 'conversion functions' }
 FEELLibrary >> rangeFrom: aString [
-	"The text may hold values, but no names and no operators."
+	"The text may hold values, but no names and no operators. One end may be left out, as in [2..) and (..2]."
 
 	<feel: 'range' with: 'from: string' answers: 'range'>
-	| node range |
-	node := [ (FEELParser on: aString) expression ]
+	| node |
+	node := [ (FEELParser on: aString) rangeLiteral ]
 		        on: FEELSyntaxError
 		        do: [ :failure | self refuse: failure messageText ].
 	(node isRange and: [ node children allSatisfy: [ :each | each isPlainValue ] ]) ifFalse: [
 		self refuse: (FEELType shortTextOf: aString) , ' is no range between two values' ].
-	range := node evaluateIn: (FEELScope run: run).
-	(range start isNil or: [ range end isNil or: [ FEELType is: range end lessThan: range start ] ]) ifTrue: [
-		self refuse: 'The end of the range comes before its start' ].
-	^ range
+	^ node evaluateIn: (FEELScope run: run)
 ]
 
 { #category : 'private' }
 FEELLibrary >> rangeOf: aValue [
-	"A point is a range from itself to itself."
+	"A point is a range from itself to itself. A range such as (< 10) has one end, which is enough for some of the functions."
 
 	aValue ifNil: [ self refuse: 'An argument is null' ].
-	(FEELType range includes: aValue) ifFalse: [ ^ FEELRange from: aValue to: aValue ].
-	(aValue start isNil or: [ aValue end isNil ]) ifTrue: [ self refuse: (FEELType shortTextOf: aValue) , ' has not two ends' ].
-	^ aValue
+	(self isRange: aValue) ifTrue: [ ^ aValue ].
+	(FEELType is: aValue lessThan: aValue) ifNil: [
+		self refuse: ('{1} has no place in an order' format: { (FEELType shortTextOf: aValue) }) ].
+	^ FEELRange from: aValue to: aValue
 ]
 
 { #category : 'private' }
@@ -876,6 +927,14 @@ FEELLibrary >> refuseEmpty: aCollection [
 
 	aCollection ifEmpty: [ self refuse: 'The list is empty' ].
 	^ aCollection
+]
+
+{ #category : 'private' }
+FEELLibrary >> refuseFractionIn: aNumber [
+	"A number with a fraction is neither even nor odd."
+
+	aNumber fractionPart isZero ifFalse: [ self refuse: (FEELType shortTextOf: aNumber) , ' is no whole number' ].
+	^ aNumber
 ]
 
 { #category : 'private' }
@@ -997,6 +1056,20 @@ FEELLibrary >> standardDeviation: numbers [
 	^ ((numbers inject: 0 into: [ :sum :each | sum + (each - mean) squared ]) / (numbers size - 1)) squareRoot
 ]
 
+{ #category : 'range functions' }
+FEELLibrary >> start: first isNotAfter: second [
+
+	^ self
+		  either: (FEELType is: first start lessThan: second start)
+		  or: (self both: (first startIncluded or: [ second startIncluded not ]) and: (FEELType is: first start equalTo: second start))
+]
+
+{ #category : 'range functions' }
+FEELLibrary >> startOf: first isLike: second [
+
+	^ self both: first startIncluded = second startIncluded and: (FEELType is: first start equalTo: second start)
+]
+
 { #category : 'string functions' }
 FEELLibrary >> string: aString contains: match [
 
@@ -1052,12 +1125,12 @@ FEELLibrary >> substringOf: aString from: position length: length [
 ]
 
 { #category : 'list functions' }
-FEELLibrary >> sum: aList [
+FEELLibrary >> sum: numbers [
 
-	<feel: 'sum' with: 'list...: list' answers: 'any'>
-	self refuseNullIn: (self refuseEmpty: aList).
-	run steps: aList size.
-	^ aList allButFirst inject: (self addable: aList first) into: [ :sum :each | sum feelType add: sum with: each ]
+	<feel: 'sum' with: 'list...: numbers' answers: 'number'>
+	self refuseNullIn: (self refuseEmpty: numbers).
+	run steps: numbers size.
+	^ numbers inject: 0 asDecimal into: [ :sum :each | sum + each ]
 ]
 
 { #category : 'conversion functions' }

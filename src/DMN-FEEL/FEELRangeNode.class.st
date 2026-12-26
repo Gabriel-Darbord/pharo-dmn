@@ -31,8 +31,10 @@ FEELRangeNode >> evaluateIn: aFEELScope [
 	| from to |
 	from := first valueIn: aFEELScope.
 	to := last valueIn: aFEELScope.
-	(from isNotNil and: [ to isNotNil and: [ (FEELType is: from lessThan: to) isNil ] ]) ifTrue: [
-		FEELFailure signal: 'The two ends of the range have no order' ].
+	(from isNil or: [ to isNil ]) ifTrue: [ FEELFailure signal: 'An end of the range is null' ].
+	(FEELType is: to lessThan: from)
+		ifNil: [ FEELFailure signal: 'The two ends of the range have no order' ]
+		ifNotNil: [ :isBackwards | isBackwards ifTrue: [ FEELFailure signal: 'The end of the range comes before its start' ] ].
 	^ FEELRange
 		  from: from
 		  included: firstIncluded

@@ -23,10 +23,12 @@ FEELComparisonTest >> children [
 
 { #category : 'evaluating' }
 FEELComparisonTest >> evaluateIn: aFEELScope [
+	"Every value can be equal to another. The other operators need a value that has an order."
 
 	| value |
 	value := operand valueIn: aFEELScope.
-	(value isNil and: [ (#( '=' '!=' ) includes: operator) not ]) ifTrue: [ FEELFailure signal: 'The end of the range is null' ].
+	((#( '=' '!=' ) includes: operator) or: [ (FEELType is: value lessThan: value) isNotNil ]) ifFalse: [
+		FEELFailure signal: (FEELType shortTextOf: value) , ' cannot be the end of a range' ].
 	^ FEELRange comparison: operator with: value
 ]
 
@@ -34,6 +36,12 @@ FEELComparisonTest >> evaluateIn: aFEELScope [
 FEELComparisonTest >> isConstant [
 
 	^ self children allSatisfy: [ :each | each isConstant ]
+]
+
+{ #category : 'testing' }
+FEELComparisonTest >> isRange [
+
+	^ true
 ]
 
 { #category : 'accessing' }

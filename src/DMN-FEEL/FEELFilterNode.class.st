@@ -48,13 +48,13 @@ FEELFilterNode >> elementAt: aNumber of: aList [
 
 { #category : 'evaluating' }
 FEELFilterNode >> evaluateIn: aFEELScope [
-	"A value that is no list counts as a list with one element."
+	"A value that is no list counts as a list with one element. Null has no elements."
 
 	| value list selected |
-	value := target valueIn: aFEELScope.
+	value := (target valueIn: aFEELScope) ifNil: [ FEELFailure signal: 'Null has no elements' ].
 	list := value feelType isList
 		        ifTrue: [ value ]
-		        ifFalse: [ value ifNil: [ #(  ) ] ifNotNil: [ { value } ] ].
+		        ifFalse: [ { value } ].
 	list ifEmpty: [ ^ self evaluateWithoutElementsIn: aFEELScope ].
 	selected := OrderedCollection new.
 	list do: [ :each |

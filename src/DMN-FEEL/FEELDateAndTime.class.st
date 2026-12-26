@@ -3,13 +3,19 @@ I am a FEELDate and a FEELTime together. Two of me with a time zone are compared
 
 	(FEELDateAndTime date: (FEELDate year: 2026 month: 12 day: 25) time: FEELTime midnight) asDateAndTime.
 	DateAndTime now asFEELValue
+
+Instance Variables
+	date: a FEELDate
+	time: a FEELTime, which knows my zone
+	offset: the seconds between my clock and UTC, or nil when I am local. When a clock is set back, only this tells the first 02:30 of the day from the second one.
 "
 Class {
 	#name : 'FEELDateAndTime',
 	#superclass : 'FEELValue',
 	#instVars : [
 		'date',
-		'time'
+		'time',
+		'offset'
 	],
 	#category : 'DMN-FEEL-Values',
 	#package : 'DMN-FEEL',
@@ -41,7 +47,11 @@ FEELDateAndTime class >> now [
 FEELDateAndTime class >> utcNanoseconds: anInteger zone: aZone [
 	"The integer counts from the start of 1970 in UTC."
 
-	^ self localNanoseconds: (aZone offsetAtUTC: anInteger // 1000000000) * 1000000000 + anInteger zone: aZone
+	| offset |
+	offset := aZone offsetAtUTC: anInteger // 1000000000.
+	^ (self localNanoseconds: offset * 1000000000 + anInteger zone: aZone)
+		  setOffset: offset;
+		  yourself
 ]
 
 { #category : 'comparing' }
@@ -157,7 +167,7 @@ FEELDateAndTime >> month [
 FEELDateAndTime >> offset [
 	"The offset from UTC in seconds, or nil for a local date and time."
 
-	^ self zone ifNotNil: [ :zone | zone offsetAtLocal: self localNanoseconds // 1000000000 ]
+	^ offset ifNil: [ offset := self zone ifNotNil: [ :zone | zone offsetAtLocal: self localNanoseconds // 1000000000 ] ]
 ]
 
 { #category : 'accessing' }
@@ -171,6 +181,12 @@ FEELDateAndTime >> setDate: aDate time: aTime [
 
 	date := aDate.
 	time := aTime
+]
+
+{ #category : 'initialization' }
+FEELDateAndTime >> setOffset: anInteger [
+
+	offset := anInteger
 ]
 
 { #category : 'accessing' }

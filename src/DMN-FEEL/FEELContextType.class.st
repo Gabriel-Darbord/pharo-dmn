@@ -48,6 +48,12 @@ FEELContextType >> coerce: aValue in: aFEELRun [
 	^ (super coerce: aValue in: aFEELRun) ifNotNil: [ :context | self convertMembersOf: context in: aFEELRun ]
 ]
 
+{ #category : 'converting' }
+FEELContextType >> coerceElement: aValue in: aFEELRun [
+
+	^ (super coerceElement: aValue in: aFEELRun) ifNotNil: [ :context | self convertMembersOf: context in: aFEELRun ]
+]
+
 { #category : 'testing' }
 FEELContextType >> conformsTo: aType [
 

@@ -67,7 +67,23 @@ FEELFunctionTest >> testNamedArguments [
 ]
 
 { #category : 'tests' }
+FEELFunctionTest >> testOnlyAWholeArgumentIsTakenOutOfItsList [
+
+	self assert: (FEEL evaluate: 'sum([1])') equals: 1.
+	self assert: (FEEL evaluate: 'sum(1, [2])') equals: 3.
+	self assert: (FEEL evaluate: 'concatenate([1], 2)') equals: #( 1 2 ) asFEELValue.
+	self assert: (FEEL evaluate: 'upper case(["a"])') equals: 'A'.
+	self assertReasonOf: (FEEL expression: 'sum([1, [2]])') hasText: 'number'
+]
+
+{ #category : 'tests' }
 FEELFunctionTest >> testSortTakesAFunction [
 
 	self assert: (FEEL evaluate: 'sort([3, 1, 2], function(a, b) a > b)') equals: #( 3 2 1 ) asFEELValue
+]
+
+{ #category : 'tests' }
+FEELFunctionTest >> testStringJoinKeepsEmptyStrings [
+
+	self assert: (FEEL evaluate: 'string join(["", "a", "", "b"], "-")') equals: '-a--b'
 ]

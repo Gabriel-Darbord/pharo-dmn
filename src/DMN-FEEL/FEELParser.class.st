@@ -22,7 +22,8 @@ Class {
 		'names',
 		'typeNames',
 		'depth',
-		'usesInput'
+		'usesInput',
+		'endsRange'
 	],
 	#category : 'DMN-FEEL-Parsing',
 	#package : 'DMN-FEEL',
@@ -80,6 +81,12 @@ FEELParser >> atEnd [
 	^ position > source size
 ]
 
+{ #category : 'private' }
+FEELParser >> comparison: anOperator with: aNode from: start [
+
+	^ (self node: FEELComparisonTest from: start) setOperator: anOperator operand: aNode
+]
+
 { #category : 'parsing tests' }
 FEELParser >> endOfStringFrom: start [
 	"Answer the index of the quote that ends the string."
@@ -99,6 +106,12 @@ FEELParser >> expect: aString [
 	(self accept: aString) ifFalse: [ self fail: 'I expect ' , aString ]
 ]
 
+{ #category : 'parsing ranges' }
+FEELParser >> expectOpenEnd [
+
+	((self accept: ')') or: [ self accept: '[' ]) ifFalse: [ self fail: 'I expect the end of the range' ]
+]
+
 { #category : 'parsing' }
 FEELParser >> expression [
 	"Answer the node for the whole text."
@@ -114,38 +127,79 @@ FEELParser >> fail: aString [
 
 { #category : 'parsing tests' }
 FEELParser >> hasCommaInBrackets [
-	"Look for a comma that belongs to the bracket at this place, and to no bracket inside of it."
+	"Look for a comma that belongs to the bracket at this place, and to no bracket inside of it. The brackets of ranges are not always in pairs, as in ]1..2] and (1..2]: a point stands for a bracket with two points after it."
 
-	| index level |
+	| index open previous |
 	index := position.
-	level := 0.
+	open := OrderedCollection new.
 	[ index <= source size ] whileTrue: [
 			| character |
 			character := source at: index.
 			character = $" ifTrue: [ index := self endOfStringFrom: index ].
-			('([{' includes: character) ifTrue: [ level := level + 1 ].
-			(')]}' includes: character) ifTrue: [
-					level := level - 1.
-					level <= 0 ifTrue: [ ^ false ] ].
-			(character = $, and: [ level = 1 ]) ifTrue: [ ^ true ].
+			(character = $, and: [ open size = 1 ]) ifTrue: [ ^ true ].
+			(character = $. and: [ previous = $. ]) ifTrue: [ open at: open size put: $. ].
+			(self
+				 isBracket: character
+				 openingAt: index
+				 in: open
+				 after: previous)
+				ifTrue: [ open add: character ]
+				ifFalse: [
+						('()[]{}' includes: character) ifTrue: [
+								open removeLast.
+								open ifEmpty: [ ^ false ] ] ].
+			(FEELNames isSpace: character) ifFalse: [ previous := character ].
 			index := index + 1 ].
 	^ false
+]
+
+{ #category : 'parsing tests' }
+FEELParser >> isBracket: aCharacter openingAt: anInteger in: openBrackets after: anotherCharacter [
+
+	| next |
+	('({' includes: aCharacter) ifTrue: [ ^ true ].
+	aCharacter = $] ifTrue: [
+			^ anotherCharacter = $, or: [
+				  ('({' includes: openBrackets last) or: [ anotherCharacter = $[ and: [ self isConstantAfter: anInteger ] ] ] ].
+	aCharacter = $[ ifFalse: [ ^ false ].
+	(openBrackets isEmpty or: [ openBrackets last ~= $. ]) ifTrue: [ ^ true ].
+	next := (anInteger + 1 to: source size) detect: [ :index | (FEELNames isSpace: (source at: index)) not ] ifNone: [ ^ false ].
+	^ (')],}' includes: (source at: next)) not
+]
+
+{ #category : 'parsing ranges' }
+FEELParser >> isConstantAfter: anInteger [
+	"Say whether a number, a string or a date comes after the bracket at this place. In []1..2], 3] the second bracket starts a range then, and does not end an empty list."
+
+	| next |
+	next := (anInteger + 1 to: source size) detect: [ :index | (FEELNames isSpace: (source at: index)) not ] ifNone: [ ^ false ].
+	^ (source at: next) isDigit or: [ '"@' includes: (source at: next) ]
 ]
 
 { #category : 'parsing values' }
 FEELParser >> isEndOfRange [
 	"In [1..10[ the last bracket ends the range, and starts no filter. Look at what comes after it."
 
-	| start next |
+	| start next isEnd |
 	start := position.
 	self accept: '['.
 	next := self peek.
+	isEnd := self atEnd or: [ (')],}' includes: next) or: [ next = $. and: [ (self peekAt: 1) isDigit not ] ] ].
 	position := start.
-	(self atEnd or: [ next = Character null or: [ ')],}[.' includes: next ] ]) ifTrue: [ ^ true ].
+	isEnd ifTrue: [ ^ true ].
 	self accept: '['.
-	next := #( 'and' 'or' 'then' 'else' 'return' 'satisfies' ) anySatisfy: [ :each | self looksAt: each ].
+	isEnd := #( 'and' 'or' 'then' 'else' 'return' 'satisfies' ) anySatisfy: [ :each | self looksAt: each ].
 	position := start.
-	^ next
+	^ isEnd
+]
+
+{ #category : 'scanning' }
+FEELParser >> isNumberAt: anInteger [
+	"Say whether a number without a sign starts so many characters after this place."
+
+	| character |
+	character := self peekAt: anInteger.
+	^ (character between: $0 and: $9) or: [ character = $. and: [ (self peekAt: anInteger + 1) between: $0 and: $9 ] ]
 ]
 
 { #category : 'scanning' }
@@ -268,11 +322,10 @@ FEELParser >> parseComparison [
 FEELParser >> parseComparisonTest [
 	"Read a test such as < 10, or answer nil."
 
-	| start operator operand |
+	| start operator |
 	start := position.
 	operator := (self acceptOperator: #( '<=' '<' '>=' '>' '!=' '=' )) ifNil: [ ^ nil ].
-	operand := self parseAdditive.
-	^ (self node: FEELComparisonTest from: start) setOperator: operator operand: operand
+	^ self comparison: operator with: self parseAdditive from: start
 ]
 
 { #category : 'parsing operators' }
@@ -326,10 +379,28 @@ FEELParser >> parseElement [
 	^ self parseComparisonTest ifNil: [ self parseExpression ]
 ]
 
+{ #category : 'parsing ranges' }
+FEELParser >> parseEndOfRange [
+	"Read the second value of a range. A [ after it can close the range."
+
+	^ self parseExpressionBeforeEndOfRange: true
+]
+
 { #category : 'parsing operators' }
 FEELParser >> parseExpression [
 
-	^ self nested: [ self parseDisjunction ]
+	^ self parseExpressionBeforeEndOfRange: false
+]
+
+{ #category : 'parsing ranges' }
+FEELParser >> parseExpressionBeforeEndOfRange: aBoolean [
+
+	| outer expression |
+	outer := endsRange.
+	endsRange := aBoolean.
+	expression := self nested: [ self parseDisjunction ].
+	endsRange := outer.
+	^ expression
 ]
 
 { #category : 'parsing values' }
@@ -476,7 +547,7 @@ FEELParser >> parseList [
 	start := position.
 	self expect: '['.
 	elements := OrderedCollection new.
-	(self accept: ']') ifFalse: [
+	((self isConstantAfter: position) not and: [ self accept: ']' ]) ifFalse: [
 			elements add: self parseElement.
 			(self accept: '..') ifTrue: [ ^ self parseRangeFrom: start first: elements first included: true ].
 			[ self accept: ',' ] whileTrue: [ elements add: self parseElement ].
@@ -525,6 +596,7 @@ FEELParser >> parseNumber [
 
 	| start number |
 	start := position.
+	self peek = $- ifTrue: [ position := position + 1 ].
 	self scanDigits.
 	(self peek = $. and: [ (self peekAt: 1) between: $0 and: $9 ]) ifTrue: [
 			position := position + 1.
@@ -603,8 +675,7 @@ FEELParser >> parsePrimary [
 	start := position.
 	self atEnd ifTrue: [ self fail: 'The expression ends too early' ].
 	character := self peek.
-	((character between: $0 and: $9) or: [ character = $. and: [ (self peekAt: 1) between: $0 and: $9 ] ]) ifTrue: [
-		^ self parseNumber ].
+	((self isNumberAt: 0) or: [ character = $- and: [ self isNumberAt: 1 ] ]) ifTrue: [ ^ self parseNumber ].
 	character = $" ifTrue: [
 			| string |
 			string := self scanString.
@@ -633,9 +704,9 @@ FEELParser >> parseQuantified: isEvery [
 FEELParser >> parseRangeFrom: start first: aNode included: aBoolean [
 
 	| last lastIncluded |
-	last := self parseExpression.
+	last := self parseEndOfRange.
 	lastIncluded := self accept: ']'.
-	(lastIncluded or: [ (self accept: ')') or: [ self accept: '[' ] ]) ifFalse: [ self fail: 'I expect the end of the range' ].
+	lastIncluded ifFalse: [ self expectOpenEnd ].
 	^ (self node: FEELRangeNode from: start)
 		  setFirst: aNode
 		  included: aBoolean
@@ -643,12 +714,49 @@ FEELParser >> parseRangeFrom: start first: aNode included: aBoolean [
 		  included: lastIncluded
 ]
 
+{ #category : 'parsing ranges' }
+FEELParser >> parseRangeWithoutEnd [
+	"Read a range such as [2..), or answer nil."
+
+	| start operator operand |
+	start := position.
+	operator := (self accept: '[')
+		            ifTrue: [ '>=' ]
+		            ifFalse: [ ((self accept: '(') or: [ self accept: ']' ]) ifTrue: [ '>' ] ].
+	operator ifNil: [ ^ nil ].
+	operand := self atEnd ifFalse: [ self parseExpression ].
+	((self accept: '..') and: [ (self accept: ')') or: [ self accept: '[' ] ]) ifFalse: [
+			position := start.
+			^ nil ].
+	^ self comparison: operator with: operand from: start
+]
+
+{ #category : 'parsing ranges' }
+FEELParser >> parseRangeWithoutStart [
+	"Read a range such as (..2], or answer nil."
+
+	| start operand |
+	start := position.
+	(((self accept: '(') or: [ self accept: ']' ]) and: [ self accept: '..' ]) ifFalse: [
+			position := start.
+			^ nil ].
+	operand := self parseEndOfRange.
+	^ self
+		  comparison: ((self accept: ']')
+				   ifTrue: [ '<=' ]
+				   ifFalse: [
+						   self expectOpenEnd.
+						   '<' ])
+		  with: operand
+		  from: start
+]
+
 { #category : 'parsing values' }
 FEELParser >> parseStepAfter: aNode from: start [
 
 	(self looksAt: '..') ifTrue: [ ^ nil ].
 	(self accept: '.') ifTrue: [ ^ self parsePathAfter: aNode from: start ].
-	(self peek = $[ and: [ self isEndOfRange not ]) ifTrue: [ ^ self parseFilterAfter: aNode from: start ].
+	(self peek = $[ and: [ (endsRange and: [ self isEndOfRange ]) not ]) ifTrue: [ ^ self parseFilterAfter: aNode from: start ].
 	(self accept: '(') ifTrue: [ ^ self parseCallAfter: aNode from: start ].
 	(self accept: 'instance') ifTrue: [
 			| type |
@@ -675,12 +783,16 @@ FEELParser >> parseTemporal [
 FEELParser >> parseTestList [
 	"After the word in, brackets may hold several tests. Answer nil when they hold one expression, because an operator may follow, as in (1 + 2) * 3."
 
-	| tests |
+	| start tests |
 	(self peek = $( and: [ self hasCommaInBrackets ]) ifFalse: [ ^ nil ].
+	start := position.
 	self expect: '('.
 	tests := self parseTests.
 	self expect: ')'.
-	^ tests
+	tests size > 1 ifTrue: [ ^ tests ].
+	"The comma was that of a loop, as in (for x in a, y in b return x * y)."
+	position := start.
+	^ nil
 ]
 
 { #category : 'parsing tests' }
@@ -743,9 +855,11 @@ FEELParser >> parseTypeWithParts [
 
 { #category : 'parsing operators' }
 FEELParser >> parseUnary [
+	"The sign in front of a digit belongs to the number."
 
 	| start operand |
 	start := position.
+	(self peek = $- and: [ self isNumberAt: 1 ]) ifTrue: [ ^ self parsePostfix ].
 	(self accept: '-') ifFalse: [ ^ self parsePostfix ].
 	operand := self nested: [ self parseUnary ].
 	^ (self node: FEELNegationNode from: start) setOperand: operand
@@ -789,6 +903,13 @@ FEELParser >> peek [
 FEELParser >> peekAt: offset [
 
 	^ source at: position + offset ifAbsent: [ Character null ]
+]
+
+{ #category : 'accessing' }
+FEELParser >> rangeLiteral [
+	"Answer the node for a text that holds one range. Only here may an end be left out, as in [2..) and (..2]."
+
+	^ self whole: [ self parseRangeWithoutStart ifNil: [ self parseRangeWithoutEnd ifNil: [ self parseExpression ] ] ]
 ]
 
 { #category : 'scanning' }
@@ -956,6 +1077,7 @@ FEELParser >> setSource: aString names: aFEELNames [
 	names := aFEELNames.
 	position := 1.
 	depth := 0.
+	endsRange := false.
 	usesInput := false
 ]
 

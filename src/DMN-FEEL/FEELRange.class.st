@@ -114,15 +114,15 @@ FEELRange >> hash [
 
 { #category : 'testing' }
 FEELRange >> includes: aValue [
-	"Answer nil when the value and an end have no order."
+	"Answer nil when the value and an end have no order, unless the other end excludes the value already."
 
 	| afterStart beforeEnd |
 	operator = '=' ifTrue: [ ^ FEELType is: aValue equalTo: start ].
 	operator = '!=' ifTrue: [ ^ (FEELType is: aValue equalTo: end) ifNotNil: [ :equal | equal not ] ].
 	afterStart := self isOpenStart or: [ self is: start before: aValue orEqual: startIncluded ].
 	beforeEnd := self isOpenEnd or: [ self is: aValue before: end orEqual: endIncluded ].
-	(afterStart isNil or: [ beforeEnd isNil ]) ifTrue: [ ^ nil ].
-	^ afterStart and: [ beforeEnd ]
+	(afterStart == false or: [ beforeEnd == false ]) ifTrue: [ ^ false ].
+	^ afterStart ifNotNil: [ beforeEnd ]
 ]
 
 { #category : 'private' }

@@ -16,6 +16,12 @@ FEELTestCase class >> isAbstract [
 ]
 
 { #category : 'asserting' }
+FEELTestCase >> assert: aString gives: anObject [
+
+	self assert: (FEEL evaluate: aString) equals: anObject asFEELValue
+]
+
+{ #category : 'asserting' }
 FEELTestCase >> assert: aString hasText: aPart [
 	"The part stands somewhere in the string."
 

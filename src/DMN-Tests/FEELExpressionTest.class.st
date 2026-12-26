@@ -10,9 +10,17 @@ Class {
 }
 
 { #category : 'tests' }
-FEELExpressionTest >> assert: aString gives: anObject [
+FEELExpressionTest >> testARangeIsInNoOtherRange [
 
-	self assert: (FEEL evaluate: aString) equals: anObject asFEELValue
+	self assert: '[1..3] in [1..3]' gives: true.
+	self assert: '[1..3] in [0..5]' gives: nil
+]
+
+{ #category : 'tests' }
+FEELExpressionTest >> testARepeatedHourKeepsItsOffset [
+	"In Paris the hour from 02:00 to 03:00 came twice on this day. The sum is in the second one."
+
+	self assert: '(@"2023-10-28T12:00:00@Europe/Paris" + duration("PT15H30M")) - @"2023-10-29T01:30:00Z"' gives: 0 seconds
 ]
 
 { #category : 'tests' }
@@ -26,6 +34,14 @@ FEELExpressionTest >> testASyntaxErrorNamesThePlace [
 		             do: [ :error | error ].
 	self assert: signalled position equals: 5.
 	self assert: signalled messageText hasText: 'character 5'
+]
+
+{ #category : 'tests' }
+FEELExpressionTest >> testATimeWithoutOffsetTakesThatOfTheOther [
+
+	self assert: '@"10:00:00" < @"11:00:00+02:00"' gives: true.
+	self assert: '@"10:00:00" = @"10:00:00+02:00"' gives: true.
+	self assert: '@"12:00:00+02:00" < @"11:44:00Z"' gives: true
 ]
 
 { #category : 'tests' }
@@ -71,6 +87,24 @@ FEELExpressionTest >> testForKnowsItsEarlierResults [
 ]
 
 { #category : 'tests' }
+FEELExpressionTest >> testInStandsBesideOtherOperators [
+
+	self assert: '1 in (1, 2) = true' gives: true.
+	self assert: '4 in [1..3] or true' gives: true.
+	self assert: '2 in ([1, 2, 3])[item > 1]' gives: true.
+	self assert: '6 in (for x in [1, 2], y in [3] return x * y)' gives: true.
+	self assert: '1 in ((]0..2]).start, 1)' gives: true
+]
+
+{ #category : 'tests' }
+FEELExpressionTest >> testNullHasNoElements [
+
+	self assert: 'null[1]' gives: nil.
+	self assert: 'null[true]' gives: nil.
+	self assert: '[1, 2, 3][null]' gives: #(  )
+]
+
+{ #category : 'tests' }
 FEELExpressionTest >> testNumbersHave34Digits [
 
 	self assert: (FEEL evaluate: 'string(1 / 3)') equals: '0.3333333333333333333333333333333333'.
@@ -110,6 +144,14 @@ FEELExpressionTest >> testTheProblemKeepsThePartOfTheText [
 	self assert: expression value equals: nil.
 	self assert: expression problems size equals: 1.
 	self assert: expression problems first part equals: '1 + "a"'
+]
+
+{ #category : 'tests' }
+FEELExpressionTest >> testTheSignBelongsToTheNumber [
+
+	self assert: '-2.5 instance of number' gives: true.
+	self assert: '3 -2' gives: 1.
+	self assert: '-(2) + 5' gives: 3
 ]
 
 { #category : 'tests' }

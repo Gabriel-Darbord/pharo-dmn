@@ -104,11 +104,12 @@ FEELSignature >> convertNamed: someValues names: someNames [
 FEELSignature >> gather: someValues [
 	"Put the last arguments into one list. A function that takes nothing else can get this list itself, as in min([1, 2])."
 
-	| count |
+	| count type |
 	count := parameters size - 1.
-	(someValues size = 1 and: [ count = 0 and: [ types first elementType isList not ] ]) ifTrue: [
+	type := types last elementType.
+	(someValues size = 1 and: [ count = 0 and: [ type isList not ] ]) ifTrue: [
 		(someValues first isNil or: [ someValues first feelType isList ]) ifTrue: [ ^ someValues ] ].
-	^ (someValues first: count) copyWith: (someValues allButFirst: count)
+	^ (someValues first: count) copyWith: ((someValues allButFirst: count) collect: [ :each | type coerce: each ])
 ]
 
 { #category : 'accessing' }

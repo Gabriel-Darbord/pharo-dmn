@@ -23,7 +23,9 @@ FEELDateAndTimeType >> coerce: aValue in: aFEELRun [
 { #category : 'converting' }
 FEELDateAndTimeType >> coerceElement: aValue in: aFEELRun [
 
-	^ self coerce: aValue in: aFEELRun
+	^ (FEELType date includes: aValue)
+		  ifTrue: [ aValue atMidnight ]
+		  ifFalse: [ super coerceElement: aValue in: aFEELRun ]
 ]
 
 { #category : 'testing' }
@@ -38,6 +40,15 @@ FEELDateAndTimeType >> isComparable: aValue with: another [
 FEELDateAndTimeType >> isLine [
 
 	^ true
+]
+
+{ #category : 'private' }
+FEELDateAndTimeType >> magnitudeOf: aValue beside: another [
+	"A date and time without an offset takes that of the other, so their clocks are compared."
+
+	^ aValue zone isNil = another zone isNil
+		  ifTrue: [ self magnitudeOf: aValue ]
+		  ifFalse: [ aValue localNanoseconds ]
 ]
 
 { #category : 'accessing' }

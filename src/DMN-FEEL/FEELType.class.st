@@ -278,7 +278,7 @@ FEELType >> coerce: aValue in: aFEELRun [
 
 { #category : 'converting' }
 FEELType >> coerceElement: aValue in: aFEELRun [
-	"The value was alone in its list."
+	"The value was in a list, alone or not."
 
 	aValue ifNil: [ ^ nil ].
 	^ (self accepts: aValue)

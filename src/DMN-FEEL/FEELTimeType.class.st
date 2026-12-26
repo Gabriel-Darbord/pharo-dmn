@@ -11,16 +11,19 @@ Class {
 	#tag : 'Types'
 }
 
-{ #category : 'testing' }
-FEELTimeType >> isComparable: aValue with: another [
-
-	^ (self includes: another) and: [ aValue zone isNil = another zone isNil ]
-]
-
 { #category : 'analysis' }
 FEELTimeType >> isLine [
 
 	^ true
+]
+
+{ #category : 'private' }
+FEELTimeType >> magnitudeOf: aValue beside: another [
+	"A time without an offset takes that of the other, so their clocks are compared."
+
+	^ aValue zone isNil = another zone isNil
+		  ifTrue: [ self magnitudeOf: aValue ]
+		  ifFalse: [ aValue nanoseconds ]
 ]
 
 { #category : 'private' }
@@ -52,6 +55,13 @@ FEELTimeType >> placeStep [
 FEELTimeType >> properties [
 
 	^ #( 'hour' #hour 'minute' #minute 'second' #second 'time offset' #timeOffset 'timezone' #timezone )
+]
+
+{ #category : 'operations' }
+FEELTimeType >> subtract: left minus: right [
+
+	(self includes: right) ifFalse: [ ^ super subtract: left minus: right ].
+	^ FEELDaysDuration nanoseconds: (self magnitudeOf: left beside: right) - (self magnitudeOf: right beside: left)
 ]
 
 { #category : 'analysis' }

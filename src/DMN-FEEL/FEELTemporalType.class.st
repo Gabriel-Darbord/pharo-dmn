@@ -22,13 +22,13 @@ FEELTemporalType >> add: left with: right [
 { #category : 'operations' }
 FEELTemporalType >> is: aValue equalTo: another [
 
-	^ (self magnitudeOf: aValue) // 1000000000 = ((self magnitudeOf: another) // 1000000000)
+	^ (self magnitudeOf: aValue beside: another) // 1000000000 = ((self magnitudeOf: another beside: aValue) // 1000000000)
 ]
 
 { #category : 'operations' }
 FEELTemporalType >> is: aValue lessThan: another [
 
-	^ (self magnitudeOf: aValue) < (self magnitudeOf: another)
+	^ (self magnitudeOf: aValue beside: another) < (self magnitudeOf: another beside: aValue)
 ]
 
 { #category : 'testing' }
@@ -49,6 +49,13 @@ FEELTemporalType >> magnitudeOf: aValue [
 	"Answer the number to compare the value by, in nanoseconds."
 
 	^ aValue utcNanoseconds
+]
+
+{ #category : 'private' }
+FEELTemporalType >> magnitudeOf: aValue beside: another [
+	"Answer the number to compare the value by with another of my values."
+
+	^ self magnitudeOf: aValue
 ]
 
 { #category : 'accessing' }

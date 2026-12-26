@@ -37,8 +37,17 @@ FEELListType >> coerce: aValue in: aFEELRun [
 
 	aValue ifNil: [ ^ nil ].
 	aValue feelType isList ifFalse: [ ^ { (elementType coerce: aValue in: aFEELRun) } ].
+	^ self coerceElement: aValue in: aFEELRun
+]
+
+{ #category : 'converting' }
+FEELListType >> coerceElement: aValue in: aFEELRun [
+	"The conversions of the standard are for a whole value, so a list inside of a list of numbers does not become a number."
+
+	aValue ifNil: [ ^ nil ].
+	aValue feelType isList ifFalse: [ ^ self refuse: aValue ].
 	elementType isAny ifTrue: [ ^ aValue ].
-	^ aValue collect: [ :each | elementType coerce: each in: aFEELRun ]
+	^ aValue collect: [ :each | elementType coerceElement: each in: aFEELRun ]
 ]
 
 { #category : 'testing' }
