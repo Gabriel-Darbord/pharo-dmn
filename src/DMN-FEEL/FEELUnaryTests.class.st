@@ -32,6 +32,12 @@ FEELUnaryTests class >> does: anInput matchAny: someTests in: aFEELScope [
 	^ result
 ]
 
+{ #category : 'analysis' }
+FEELUnaryTests >> addConstantsTo: anAxis [
+
+	^ self isAny or: [ tests allSatisfy: [ :each | each addConstantsTo: anAxis ] ]
+]
+
 { #category : 'accessing' }
 FEELUnaryTests >> children [
 

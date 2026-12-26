@@ -72,6 +72,13 @@ DMNDecisionTable >> addRule: aDMNRule [
 	^ rules add: aDMNRule
 ]
 
+{ #category : 'analysis' }
+DMNDecisionTable >> analysis [
+	"Look for cases that no rule covers, and for rules that overlap where they must not."
+
+	^ DMNAnalysis of: self
+]
+
 { #category : 'accessing' }
 DMNDecisionTable >> annotations [
 	"The titles of the columns for remarks."
@@ -85,17 +92,26 @@ DMNDecisionTable >> children [
 	^ inputs , outputs , rules
 ]
 
-{ #category : 'private' }
+{ #category : 'running' }
 DMNDecisionTable >> compileFor: aDictionary [
 	"Read my cells for the names in the dictionary. An error in a cell is an error of the person who writes the table, so it is signalled."
+
+	| problems |
+	problems := self compileKeys: aDictionary keys.
+	problems ifNotEmpty: [ DMNError signal: problems first text in: problems first place ]
+]
+
+{ #category : 'private' }
+DMNDecisionTable >> compileKeys: someNames [
+	"Read my cells without a model, for these names and those of my inputs. Answer the problems."
 
 	| problems types |
 	problems := OrderedCollection new.
 	types := Dictionary new.
 	inputs do: [ :each | each plainName ifNotNil: [ :found | types at: found put: FEELType any ] ].
-	aDictionary keysDo: [ :each | types at: each put: FEELType any ].
+	someNames do: [ :each | types at: each put: FEELType any ].
 	self compileWith: (DMNCompiler model: self model problems: problems) names: (FEELNames types: types).
-	problems ifNotEmpty: [ DMNError signal: problems first text in: problems first place ]
+	^ problems
 ]
 
 { #category : 'compiling' }
@@ -126,6 +142,20 @@ DMNDecisionTable >> evaluateIn: aFEELScope [
 	result := DMNTableResult of: self.
 	aFEELScope run addTable: result.
 	^ result evaluateIn: aFEELScope
+]
+
+{ #category : 'analysis' }
+DMNDecisionTable >> faults [
+	"The DMNFault that are sure. The doubts of my analysis tell what cannot be decided."
+
+	^ self analysis faults
+]
+
+{ #category : 'analysis' }
+DMNDecisionTable >> hasDefault [
+	"Say whether I have a value when no rule matches."
+
+	^ outputs anySatisfy: [ :each | each default isNotNil ]
 ]
 
 { #category : 'accessing' }
@@ -213,6 +243,14 @@ DMNDecisionTable >> outputTitle [
 DMNDecisionTable >> outputs [
 
 	^ outputs
+]
+
+{ #category : 'analysis' }
+DMNDecisionTable >> prepareAnalysis [
+	"Read my cells. One that FEEL cannot read is left broken."
+
+	self node ifNil: [ ^ self compileKeys: #(  ) ].
+	self model compile
 ]
 
 { #category : 'building' }

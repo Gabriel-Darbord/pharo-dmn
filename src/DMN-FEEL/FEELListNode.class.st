@@ -32,6 +32,12 @@ FEELListNode >> evaluateIn: aFEELScope [
 	^ elements collect: [ :each | each valueIn: aFEELScope ] as: Array
 ]
 
+{ #category : 'analysis' }
+FEELListNode >> isConstant [
+
+	^ self children allSatisfy: [ :each | each isConstant ]
+]
+
 { #category : 'initialization' }
 FEELListNode >> setElements: someNodes [
 

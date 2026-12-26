@@ -49,6 +49,12 @@ DMNLiteral >> evaluateIn: aFEELScope [
 	^ node valueIn: aFEELScope
 ]
 
+{ #category : 'analysis' }
+DMNLiteral >> isConstant [
+
+	^ node isConstant
+]
+
 { #category : 'accessing' }
 DMNLiteral >> language [
 	"Answer nil for FEEL."
@@ -85,6 +91,12 @@ DMNLiteral >> text: aString [
 DMNLiteral >> typeOfParts [
 
 	^ node staticType
+]
+
+{ #category : 'analysis' }
+DMNLiteral >> valuePath [
+
+	^ node valuePath
 ]
 
 { #category : 'printing' }

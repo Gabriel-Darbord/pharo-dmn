@@ -65,3 +65,9 @@ FEELPathNode >> target [
 
 	^ target
 ]
+
+{ #category : 'analysis' }
+FEELPathNode >> valuePath [
+
+	^ target valuePath ifNotNil: [ :path | path copyWith: name ]
+]

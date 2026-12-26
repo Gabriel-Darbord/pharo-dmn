@@ -21,10 +21,10 @@ DMNUniquePolicy class >> policyName [
 	^ 'UNIQUE'
 ]
 
-{ #category : 'testing' }
-DMNUniquePolicy >> allowsOverlap [
+{ #category : 'analysis' }
+DMNUniquePolicy >> conflictBetween: aDMNRule and: anotherDMNRule [
 
-	^ false
+	^ true
 ]
 
 { #category : 'evaluating' }

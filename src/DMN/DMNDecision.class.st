@@ -91,16 +91,6 @@ DMNDecision >> staticType [
 		  ifFalse: [ self type ]
 ]
 
-{ #category : 'accessing' }
-DMNDecision >> tables [
-	"The decision tables that are a part of me."
-
-	| tables |
-	tables := OrderedCollection new.
-	self allElementsDo: [ :each | each isDecisionTable ifTrue: [ tables add: each ] ].
-	^ tables
-]
-
 { #category : 'evaluating' }
 DMNDecision >> valueIn: aDMNRun [
 

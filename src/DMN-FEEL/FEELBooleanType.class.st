@@ -11,6 +11,12 @@ Class {
 	#tag : 'Types'
 }
 
+{ #category : 'analysis' }
+FEELBooleanType >> finiteValues [
+
+	^ #( true false )
+]
+
 { #category : 'accessing' }
 FEELBooleanType >> name [
 

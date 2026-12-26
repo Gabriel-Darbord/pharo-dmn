@@ -28,6 +28,12 @@ FEELNegationNode >> evaluateIn: aFEELScope [
 	^ value feelType negate: value
 ]
 
+{ #category : 'analysis' }
+FEELNegationNode >> isConstant [
+
+	^ self children allSatisfy: [ :each | each isConstant ]
+]
+
 { #category : 'testing' }
 FEELNegationNode >> isPlainValue [
 

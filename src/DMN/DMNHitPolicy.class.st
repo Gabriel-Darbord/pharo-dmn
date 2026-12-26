@@ -41,17 +41,17 @@ DMNHitPolicy class >> policyName [
 	self subclassResponsibility
 ]
 
-{ #category : 'testing' }
-DMNHitPolicy >> allowsOverlap [
-	"Say whether two rules may match the same inputs."
-
-	^ true
-]
-
 { #category : 'converting' }
 DMNHitPolicy >> asDMNHitPolicy [
 
 	^ self
+]
+
+{ #category : 'analysis' }
+DMNHitPolicy >> conflictBetween: aDMNRule and: anotherDMNRule [
+	"Say whether it is a fault when both rules match. Answer nil when only a run can tell."
+
+	^ false
 ]
 
 { #category : 'testing' }

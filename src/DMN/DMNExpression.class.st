@@ -48,6 +48,13 @@ DMNExpression >> evaluateIn: aFEELScope [
 	self subclassResponsibility
 ]
 
+{ #category : 'analysis' }
+DMNExpression >> isConstant [
+	"Say whether my value is known to be the same in every run."
+
+	^ false
+]
+
 { #category : 'accessing' }
 DMNExpression >> staticType [
 	"What is known about the type of my value before a run."
@@ -102,4 +109,11 @@ DMNExpression >> valueIn: aFEELScope [
 				  do: [ :failure |
 						  run addProblem: (FEELProblem text: failure messageText).
 						  nil ] ]
+]
+
+{ #category : 'analysis' }
+DMNExpression >> valuePath [
+	"The names that lead to my value, or nil when it is computed."
+
+	^ nil
 ]

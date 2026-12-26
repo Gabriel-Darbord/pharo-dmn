@@ -46,6 +46,12 @@ DMNItemType >> addTests: aFEELUnaryTests [
 	tests add: aFEELUnaryTests
 ]
 
+{ #category : 'analysis' }
+DMNItemType >> allTests [
+
+	^ tests asArray , self base allTests
+]
+
 { #category : 'accessing' }
 DMNItemType >> base [
 

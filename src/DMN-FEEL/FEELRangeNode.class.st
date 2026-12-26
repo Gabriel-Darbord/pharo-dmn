@@ -52,6 +52,12 @@ FEELRangeNode >> firstIncluded [
 	^ firstIncluded
 ]
 
+{ #category : 'analysis' }
+FEELRangeNode >> isConstant [
+
+	^ self children allSatisfy: [ :each | each isConstant ]
+]
+
 { #category : 'testing' }
 FEELRangeNode >> isRange [
 

@@ -15,10 +15,22 @@ Class {
 	#tag : 'Nodes'
 }
 
+{ #category : 'analysis' }
+FEELVariable >> addConstantsTo: anAxis [
+
+	^ self isInput
+]
+
 { #category : 'evaluating' }
 FEELVariable >> evaluateIn: aFEELScope [
 
 	^ aFEELScope at: name ifAbsent: [ FEELFailure signal: 'There is no name ' , name ]
+]
+
+{ #category : 'analysis' }
+FEELVariable >> isInput [
+
+	^ name = '?'
 ]
 
 { #category : 'testing' }
@@ -44,4 +56,10 @@ FEELVariable >> setName: aName type: aType [
 FEELVariable >> staticType [
 
 	^ type
+]
+
+{ #category : 'analysis' }
+FEELVariable >> valuePath [
+
+	^ { name }
 ]

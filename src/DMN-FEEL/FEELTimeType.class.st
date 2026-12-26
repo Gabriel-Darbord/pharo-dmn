@@ -17,6 +17,12 @@ FEELTimeType >> isComparable: aValue with: another [
 	^ (self includes: another) and: [ aValue zone isNil = another zone isNil ]
 ]
 
+{ #category : 'analysis' }
+FEELTimeType >> isLine [
+
+	^ true
+]
+
 { #category : 'private' }
 FEELTimeType >> move: aValue byMonths: anInteger [
 
@@ -29,8 +35,44 @@ FEELTimeType >> name [
 	^ 'time'
 ]
 
+{ #category : 'analysis' }
+FEELTimeType >> placeOf: aValue [
+
+	^ aValue nanoseconds
+]
+
+{ #category : 'analysis' }
+FEELTimeType >> placeStep [
+	"An hour."
+
+	^ 3600 * 1000000000
+]
+
 { #category : 'accessing' }
 FEELTimeType >> properties [
 
 	^ #( 'hour' #hour 'minute' #minute 'second' #second 'time offset' #timeOffset 'timezone' #timezone )
+]
+
+{ #category : 'analysis' }
+FEELTimeType >> valueAfter: aValue [
+
+	| last |
+	last := 86400 * 1000000000 - 1.
+	aValue nanoseconds = last ifTrue: [ ^ nil ].
+	^ self valueAt: (aValue nanoseconds + self placeStep min: last) like: aValue
+]
+
+{ #category : 'analysis' }
+FEELTimeType >> valueAt: anInteger like: aValue [
+
+	^ FEELTime nanoseconds: anInteger zone: (aValue ifNotNil: [ aValue zone ])
+]
+
+{ #category : 'analysis' }
+FEELTimeType >> valueBefore: aValue [
+	"The day starts at midnight."
+
+	aValue nanoseconds = 0 ifTrue: [ ^ nil ].
+	^ self valueAt: (aValue nanoseconds - self placeStep max: 0) like: aValue
 ]

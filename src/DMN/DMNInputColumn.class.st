@@ -57,13 +57,14 @@ DMNInputColumn >> heading [
 
 { #category : 'accessing' }
 DMNInputColumn >> plainName [
-	"Answer the text of my expression when it can only be a name, or nil."
+	"Answer the name that my expression begins with when it is a name or a path such as Person.Age, or nil."
 
 	| text |
 	text := expression text trimBoth.
 	^ (text isNotEmpty and: [
-		   (FEELNames isStart: text first) and: [ text allSatisfy: [ :each | (FEELNames isPart: each) or: [ each = Character space ] ] ] ])
-		  ifTrue: [ text ]
+			   (FEELNames isStart: text first) and: [
+				   text allSatisfy: [ :each | (FEELNames isPart: each) or: [ each = Character space or: [ each = $. ] ] ] ] ]) ifTrue: [
+		  (text copyUpTo: $.) trimBoth ]
 ]
 
 { #category : 'accessing' }

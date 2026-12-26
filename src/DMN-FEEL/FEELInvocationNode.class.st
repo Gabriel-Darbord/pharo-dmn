@@ -21,6 +21,14 @@ Class {
 	#tag : 'Nodes'
 }
 
+{ #category : 'analysis' }
+FEELInvocationNode >> addConstantsTo: anAxis [
+	"The function not turns a condition around."
+
+	(function isVariable and: [ function name = 'not' and: [ arguments size = 1 ] ]) ifFalse: [ ^ super addConstantsTo: anAxis ].
+	^ arguments first addConstantsTo: anAxis
+]
+
 { #category : 'accessing' }
 FEELInvocationNode >> arguments [
 
@@ -59,6 +67,12 @@ FEELInvocationNode >> functionIn: aFEELScope [
 	value feelType isFunction ifTrue: [ ^ value ].
 	function isVariable ifTrue: [ (FEELLibrary functionNamed: function name) ifNotNil: [ :found | ^ found ] ].
 	^ FEELFailure signal: function text trimBoth , ' is no function'
+]
+
+{ #category : 'analysis' }
+FEELInvocationNode >> isConstant [
+
+	^ self isPlainValue
 ]
 
 { #category : 'testing' }

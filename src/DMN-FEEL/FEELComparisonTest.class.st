@@ -30,6 +30,12 @@ FEELComparisonTest >> evaluateIn: aFEELScope [
 	^ FEELRange comparison: operator with: value
 ]
 
+{ #category : 'analysis' }
+FEELComparisonTest >> isConstant [
+
+	^ self children allSatisfy: [ :each | each isConstant ]
+]
+
 { #category : 'accessing' }
 FEELComparisonTest >> operand [
 

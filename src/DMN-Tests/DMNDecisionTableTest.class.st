@@ -23,6 +23,21 @@ DMNDecisionTableTest >> table: aPolicy [
 ]
 
 { #category : 'tests' }
+DMNDecisionTableTest >> testABooleanCellIsNotTrueForNull [
+	"The cell true asks whether the input is true. It is no condition that is always true."
+
+	| table |
+	table := DMNDecisionTable new
+		         input: 'Member' type: 'boolean';
+		         output: 'Price';
+		         rule: #( 'true' ) gives: #( '8' );
+		         rule: #( 'false' ) gives: #( '10' );
+		         yourself.
+	self assertCollection: (table runWith: { ('Member' -> true) }) matchedNumbers asArray equals: #( 1 ).
+	self assertEmpty: (table runWith: { ('Member' -> nil) }) matchedNumbers
+]
+
+{ #category : 'tests' }
 DMNDecisionTableTest >> testAggregations [
 
 	#( 'C+' 3 'C<' 1 'C>' 2 'C#' 2 ) pairsDo: [ :policy :value | self assert: (self valueOf: policy with: 5) equals: value ]

@@ -21,6 +21,13 @@ DMNAnyPolicy class >> policyName [
 	^ 'ANY'
 ]
 
+{ #category : 'analysis' }
+DMNAnyPolicy >> conflictBetween: aDMNRule and: anotherDMNRule [
+	"Both may match when they give the same."
+
+	^ (aDMNRule givesSameAs: anotherDMNRule) ifNotNil: [ :isSame | isSame not ]
+]
+
 { #category : 'evaluating' }
 DMNAnyPolicy >> valueOf: someMatches in: aFEELScope [
 

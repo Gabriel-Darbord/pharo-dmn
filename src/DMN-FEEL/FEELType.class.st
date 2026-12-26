@@ -246,6 +246,19 @@ FEELType >> add: left with: right [
 	^ self noResultOf: 'add' with: left and: right
 ]
 
+{ #category : 'analysis' }
+FEELType >> allTests [
+	"The FEELUnaryTests that a model adds to a type. My own values need no test."
+
+	^ #(  )
+]
+
+{ #category : 'analysis' }
+FEELType >> anyValue [
+
+	^ self valueAt: 0 like: nil
+]
+
 { #category : 'converting' }
 FEELType >> coerce: aValue [
 	"Answer the value as one of mine, or signal a FEELFailure."
@@ -292,6 +305,13 @@ FEELType >> elementType [
 	^ self
 ]
 
+{ #category : 'analysis' }
+FEELType >> finiteValues [
+	"All my values, or nil when nobody can list them."
+
+	^ nil
+]
+
 { #category : 'comparing' }
 FEELType >> hash [
 
@@ -332,6 +352,13 @@ FEELType >> isDuration [
 
 { #category : 'testing' }
 FEELType >> isFunction [
+
+	^ false
+]
+
+{ #category : 'analysis' }
+FEELType >> isLine [
+	"Say whether my values stand on a line, so that a few constants cut it into pieces."
 
 	^ false
 ]
@@ -389,6 +416,20 @@ FEELType >> noResultOf: verb with: aValue and: another [
 				   verb.
 				   (FEELType shortTextOf: aValue).
 				   (FEELType shortTextOf: another) })
+]
+
+{ #category : 'analysis' }
+FEELType >> placeOf: aValue [
+	"An integer that has the same order as the value."
+
+	self subclassResponsibility
+]
+
+{ #category : 'analysis' }
+FEELType >> placeStep [
+	"The distance to a value beside another one that looks natural to a person."
+
+	^ 1
 ]
 
 { #category : 'printing' }
@@ -450,4 +491,34 @@ FEELType >> structure [
 FEELType >> subtract: left minus: right [
 
 	^ self noResultOf: 'subtract' with: left and: right
+]
+
+{ #category : 'analysis' }
+FEELType >> valueAfter: aValue [
+
+	^ self valueAt: (self placeOf: aValue) + self placeStep like: aValue
+]
+
+{ #category : 'analysis' }
+FEELType >> valueAt: anInteger like: aValue [
+	"The value with this place, in the zone of the other value. Answer nil when there is none."
+
+	self subclassResponsibility
+]
+
+{ #category : 'analysis' }
+FEELType >> valueBefore: aValue [
+
+	^ self valueAt: (self placeOf: aValue) - self placeStep like: aValue
+]
+
+{ #category : 'analysis' }
+FEELType >> valueBetween: aValue and: another [
+	"Answer nil when the two are neighbours."
+
+	| first last |
+	first := self placeOf: aValue.
+	last := self placeOf: another.
+	last - first < 2 ifTrue: [ ^ nil ].
+	^ self valueAt: first + last // 2 like: aValue
 ]

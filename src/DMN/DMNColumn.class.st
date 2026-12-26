@@ -52,6 +52,13 @@ DMNColumn >> compileWith: aDMNCompiler names: aFEELNames [
 ]
 
 { #category : 'accessing' }
+DMNColumn >> heading [
+	"The text above my cells."
+
+	^ self subclassResponsibility
+]
+
+{ #category : 'accessing' }
 DMNColumn >> staticType [
 
 	^ self type

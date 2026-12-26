@@ -19,6 +19,12 @@ FEELNumberType >> add: left with: right [
 		  ifFalse: [ super add: left with: right ]
 ]
 
+{ #category : 'analysis' }
+FEELNumberType >> anyValue [
+
+	^ 0 asDecimal
+]
+
 { #category : 'operations' }
 FEELNumberType >> divide: left by: right [
 
@@ -31,6 +37,12 @@ FEELNumberType >> divide: left by: right [
 FEELNumberType >> is: aValue lessThan: another [
 
 	^ aValue < another
+]
+
+{ #category : 'analysis' }
+FEELNumberType >> isLine [
+
+	^ true
 ]
 
 { #category : 'operations' }
@@ -91,4 +103,29 @@ FEELNumberType >> subtract: left minus: right [
 	^ (self includes: right)
 		  ifTrue: [ left - right ]
 		  ifFalse: [ super subtract: left minus: right ]
+]
+
+{ #category : 'analysis' }
+FEELNumberType >> valueAfter: aValue [
+
+	^ aValue + 1 > aValue
+		  ifTrue: [ aValue + 1 ]
+		  ifFalse: [ aValue + (aValue abs / 2) ]
+]
+
+{ #category : 'analysis' }
+FEELNumberType >> valueBefore: aValue [
+	"For a very large number, one less is the same number."
+
+	^ aValue - 1 < aValue
+		  ifTrue: [ aValue - 1 ]
+		  ifFalse: [ aValue - (aValue abs / 2) ]
+]
+
+{ #category : 'analysis' }
+FEELNumberType >> valueBetween: aValue and: another [
+
+	| middle |
+	middle := aValue + (another - aValue / 2).
+	^ (aValue < middle and: [ middle < another ]) ifTrue: [ middle ]
 ]

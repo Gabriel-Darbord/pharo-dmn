@@ -19,6 +19,12 @@ Class {
 	#tag : 'Nodes'
 }
 
+{ #category : 'analysis' }
+FEELMembershipNode >> addConstantsTo: anAxis [
+
+	^ operand isInput and: [ tests allSatisfy: [ :each | each addConstantsTo: anAxis ] ]
+]
+
 { #category : 'accessing' }
 FEELMembershipNode >> children [
 

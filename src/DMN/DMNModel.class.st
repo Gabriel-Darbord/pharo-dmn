@@ -195,6 +195,13 @@ DMNModel >> evaluate: aName with: aDictionary [
 	^ (self runWith: aDictionary) valueOf: aName
 ]
 
+{ #category : 'analysis' }
+DMNModel >> faults [
+	"The DMNFault of my tables: cases that no rule covers, and rules that overlap where they must not."
+
+	^ self tables flatCollect: [ :each | each faults ]
+]
+
 { #category : 'private' }
 DMNModel >> find: aName with: aBlock seen: aSet [
 	"The block looks for a name in one model. Models may import each other in a circle, and an import may have an empty name, so I remember where I was."
@@ -407,6 +414,13 @@ DMNModel >> runWith: aDictionary [
 DMNModel >> services [
 
 	^ nodes select: [ :each | each isService ]
+]
+
+{ #category : 'analysis' }
+DMNModel >> tables [
+	"The decision tables of my decisions and functions, without those of the models that I import."
+
+	^ nodes flatCollect: [ :each | each tables ]
 ]
 
 { #category : 'printing' }

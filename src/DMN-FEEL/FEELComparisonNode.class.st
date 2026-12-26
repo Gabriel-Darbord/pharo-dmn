@@ -29,6 +29,23 @@ FEELComparisonNode class >> is: aValue atMost: another [
 	^ (FEELType is: aValue lessThan: another) ifNotNil: [ :isLess | isLess or: [ FEELType is: aValue equalTo: another ] ]
 ]
 
+{ #category : 'analysis' }
+FEELComparisonNode >> addConstant: aNode to: anAxis [
+
+	(#( '=' '!=' ) includes: operator)
+		ifTrue: [ anAxis addConstant: aNode ]
+		ifFalse: [ anAxis addBound: aNode ].
+	^ true
+]
+
+{ #category : 'analysis' }
+FEELComparisonNode >> addConstantsTo: anAxis [
+
+	(left isInput and: [ right isConstant ]) ifTrue: [ ^ self addConstant: right to: anAxis ].
+	(right isInput and: [ left isConstant ]) ifTrue: [ ^ self addConstant: left to: anAxis ].
+	^ super addConstantsTo: anAxis
+]
+
 { #category : 'evaluating' }
 FEELComparisonNode >> evaluateIn: aFEELScope [
 

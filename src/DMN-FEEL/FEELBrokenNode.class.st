@@ -25,6 +25,12 @@ FEELBrokenNode class >> source: aString reason: anotherString [
 		  setReason: anotherString
 ]
 
+{ #category : 'analysis' }
+FEELBrokenNode >> addConstantsTo: anAxis [
+
+	^ false
+]
+
 { #category : 'evaluating' }
 FEELBrokenNode >> does: anInput matchIn: aFEELScope [
 	"I can stand for a cell of a table too. Such a cell has no answer."

@@ -22,6 +22,13 @@ Class {
 	#tag : 'Nodes'
 }
 
+{ #category : 'analysis' }
+FEELNode >> addConstantsTo: anAxis [
+	"I am a condition of a cell. Give the axis the nodes that my input is compared with, as constants or as bounds, and answer true. Answer false when something else decides too."
+
+	^ self isConstant
+]
+
 { #category : 'enumerating' }
 FEELNode >> allNodesDo: aBlock [
 
@@ -56,6 +63,20 @@ FEELNode >> fail: aString in: aFEELScope [
 { #category : 'testing' }
 FEELNode >> isBroken [
 	"Say whether FEEL could not read my text."
+
+	^ false
+]
+
+{ #category : 'analysis' }
+FEELNode >> isConstant [
+	"Say whether my value is the same in every run."
+
+	^ false
+]
+
+{ #category : 'analysis' }
+FEELNode >> isInput [
+	"Say whether I am ?, the value that a cell tests."
 
 	^ false
 ]
@@ -138,4 +159,11 @@ FEELNode >> valueIn: aFEELScope [
 	^ [ self evaluateIn: aFEELScope ]
 		  on: FEELFailure , ArithmeticError
 		  do: [ :failure | self fail: failure messageText in: aFEELScope ]
+]
+
+{ #category : 'analysis' }
+FEELNode >> valuePath [
+	"The names that lead to my value, such as Person and Age for Person.Age, or nil when it is computed."
+
+	^ nil
 ]

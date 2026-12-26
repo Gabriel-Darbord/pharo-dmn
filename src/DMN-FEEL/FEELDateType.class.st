@@ -17,6 +17,12 @@ FEELDateType >> isComparable: aValue with: another [
 	^ (self includes: another) or: [ (FEELType dateAndTime includes: another) and: [ another zone isNotNil ] ]
 ]
 
+{ #category : 'analysis' }
+FEELDateType >> isLine [
+
+	^ true
+]
+
 { #category : 'private' }
 FEELDateType >> magnitudeOf: aValue [
 
@@ -36,8 +42,22 @@ FEELDateType >> name [
 	^ 'date'
 ]
 
+{ #category : 'analysis' }
+FEELDateType >> placeOf: aValue [
+
+	^ aValue daysSinceEpoch
+]
+
 { #category : 'accessing' }
 FEELDateType >> properties [
 
 	^ #( 'year' #year 'month' #month 'day' #day 'weekday' #dayOfWeek )
+]
+
+{ #category : 'analysis' }
+FEELDateType >> valueAt: anInteger like: aValue [
+
+	^ [ FEELDate daysSinceEpoch: anInteger ]
+		  on: FEELFailure
+		  do: [ nil ]
 ]

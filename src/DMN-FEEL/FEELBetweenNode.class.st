@@ -16,6 +16,16 @@ Class {
 	#tag : 'Nodes'
 }
 
+{ #category : 'analysis' }
+FEELBetweenNode >> addConstantsTo: anAxis [
+
+	(operand isInput and: [ low isConstant and: [ high isConstant ] ]) ifFalse: [ ^ false ].
+	anAxis
+		addBound: low;
+		addBound: high.
+	^ true
+]
+
 { #category : 'accessing' }
 FEELBetweenNode >> children [
 

@@ -11,6 +11,12 @@ Class {
 	#tag : 'Nodes'
 }
 
+{ #category : 'analysis' }
+FEELLogicNode >> addConstantsTo: anAxis [
+
+	^ (left addConstantsTo: anAxis) and: [ right addConstantsTo: anAxis ]
+]
+
 { #category : 'evaluating' }
 FEELLogicNode >> evaluateIn: aFEELScope [
 	"One value decides alone: false for 'and', true for 'or'. A value that is no boolean counts as null."

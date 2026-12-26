@@ -61,6 +61,19 @@ DMNOutputColumn >> heading [
 	^ label ifNil: [ owner outputTitle ]
 ]
 
+{ #category : 'analysis' }
+DMNOutputColumn >> is: aDMNExpression sameAs: anotherDMNExpression [
+	"Say whether both cells give the same value in every run, or never do. Answer nil when only a run can tell."
+
+	| scope |
+	aDMNExpression text trimBoth = anotherDMNExpression text trimBoth ifTrue: [ ^ true ].
+	(aDMNExpression isConstant and: [ anotherDMNExpression isConstant ]) ifFalse: [ ^ nil ].
+	scope := FEELScope run: FEELRun new bindings: Dictionary new.
+	^ FEELType
+		  is: (self check: (aDMNExpression valueIn: scope) in: scope)
+		  sameAs: (self check: (anotherDMNExpression valueIn: scope) in: scope)
+]
+
 { #category : 'evaluating' }
 DMNOutputColumn >> rankOf: aValue in: aFEELScope [
 	"Answer the place of the value among my values. A value that does not stand there comes last."

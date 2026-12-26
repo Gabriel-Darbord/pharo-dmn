@@ -71,6 +71,17 @@ DMNRule >> conditions: someStrings results: someExpressions [
 	results := someExpressions collect: [ :each | self own: each asDMNExpression ] as: Array
 ]
 
+{ #category : 'analysis' }
+DMNRule >> givesSameAs: aDMNRule [
+	"Say whether my results are always those of the other rule. Answer nil when only a run can tell."
+
+	| answers |
+	answers := owner outputs asArray collectWithIndex: [ :output :index |
+		           output is: (results at: index) sameAs: (aDMNRule results at: index) ].
+	(answers includes: false) ifTrue: [ ^ false ].
+	^ (answers includes: nil) ifFalse: [ true ]
+]
+
 { #category : 'initialization' }
 DMNRule >> initialize [
 

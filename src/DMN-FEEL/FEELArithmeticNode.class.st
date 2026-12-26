@@ -34,6 +34,12 @@ FEELArithmeticNode >> evaluateIn: aFEELScope [
 	^ type raise: first to: second
 ]
 
+{ #category : 'analysis' }
+FEELArithmeticNode >> isConstant [
+
+	^ self children allSatisfy: [ :each | each isConstant ]
+]
+
 { #category : 'accessing' }
 FEELArithmeticNode >> staticType [
 	"The difference of two dates has another type than the dates, so only simple cases are known."

@@ -20,6 +20,12 @@ FEELLiteral >> evaluateIn: aFEELScope [
 	^ value
 ]
 
+{ #category : 'analysis' }
+FEELLiteral >> isConstant [
+
+	^ true
+]
+
 { #category : 'testing' }
 FEELLiteral >> isPlainValue [
 

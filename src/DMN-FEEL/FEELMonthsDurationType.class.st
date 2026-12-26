@@ -17,14 +17,32 @@ FEELMonthsDurationType >> is: aValue equalTo: another [
 	^ aValue amount = another amount
 ]
 
+{ #category : 'analysis' }
+FEELMonthsDurationType >> isLine [
+
+	^ true
+]
+
 { #category : 'accessing' }
 FEELMonthsDurationType >> name [
 
 	^ 'years and months duration'
 ]
 
+{ #category : 'analysis' }
+FEELMonthsDurationType >> placeOf: aValue [
+
+	^ aValue amount
+]
+
 { #category : 'accessing' }
 FEELMonthsDurationType >> properties [
 
 	^ #( 'years' #years 'months' #months )
+]
+
+{ #category : 'analysis' }
+FEELMonthsDurationType >> valueAt: anInteger like: aValue [
+
+	^ FEELMonthsDuration months: anInteger
 ]
