@@ -22,6 +22,18 @@ FEELRangeTest >> testABracketAfterTheEndClosesTheRangeOrPicks [
 ]
 
 { #category : 'tests' }
+FEELRangeTest >> testAClosedEndIsInsideWithoutTheOtherEnd [
+	"The formula of Table 78 for a point is an or: the closed end is enough."
+
+	#( 'includes((>= 2), 2)' 'includes((<= 2), 2)' 'during(2, (>= 2))' 'during(2, (<= 2))' 'includes((>= "b"), "b")'
+	   'includes((>= @"2024-01-01"), @"2024-01-01")' ) do: [ :each | self assert: each gives: true ].
+	self assert: 'includes((> 2), 2)' gives: false.
+	self assert: 'includes((>= 2), 1)' gives: false.
+	#( 'includes((>= 2), 3)' 'includes((>= 2), [2..2])' ) do: [ :each |
+		self assertReasonOf: (FEEL expression: each) hasText: 'order' ]
+]
+
+{ #category : 'tests' }
 FEELRangeTest >> testAListIsNoPoint [
 
 	self assertReasonOf: (FEEL expression: 'started by((0.25..10], [1, 2])') hasText: 'order'

@@ -14,6 +14,21 @@ Class {
 	#tag : 'Judge'
 }
 
+{ #category : 'private' }
+DMNJudgeTest >> assertStandardOf: anExpression gives: aText [
+	"Answer whether the standard, computed again, knows the expression."
+
+	| text |
+	text := DMNJudgeStandard new textOf: anExpression.
+	text ifNil: [ ^ false ].
+	self assert: text = aText description: [
+			'{1} gives {2}, and must give {3}' format: {
+					anExpression.
+					aText.
+					text } ].
+	^ true
+]
+
 { #category : 'running' }
 DMNJudgeTest >> defaultTimeLimit [
 	"I evaluate many expressions, and the computers of the checks are slow."
@@ -121,13 +136,27 @@ DMNJudgeTest >> testTheStandardComputedAgain [
 	judge := DMNJudge new.
 	judge makeExpressions: 5000 seed: 20240110.
 	known := 0.
-	judge expressions with: judge mine do: [ :expression :value |
-			(DMNJudgeStandard new textOf: expression) ifNotNil: [ :text |
-					known := known + 1.
-					self assert: text = value description: [
-							'{1} gives {2}, and must give {3}' format: {
-									expression.
-									value.
-									text } ] ] ].
+	judge expressions
+		with: judge mine
+		do: [ :expression :value | (self assertStandardOf: expression gives: value) ifTrue: [ known := known + 1 ] ].
 	self assert: known * 2 > judge expressions size
+]
+
+{ #category : 'tests' }
+DMNJudgeTest >> testTheStandardOfEachRangeFunction [
+	"Ranges with one end and with two, open and closed, and points before, at, between and after the ends."
+
+	| values judge |
+	values := #( '1' '2' '2.5' '3' '4' 'null' '(< 2)' '(<= 2)' '(> 2)' '(>= 2)' '[1..3]' '(1..3)' '[1..3)' '(1..3]' '[2..3]' '(2..3)'
+	             '[1..2]' '[1..2)' '[2..2]' '[3..4]' '(3..4]' ).
+	judge := DMNJudge new.
+	DMNJudgeStandard rangeFormulas keysDo: [ :name |
+			values do: [ :first |
+					values do: [ :second |
+							| expression |
+							expression := '{1}({2}, {3})' format: {
+									              name.
+									              first.
+									              second }.
+							self assert: (self assertStandardOf: expression gives: (judge valueOf: expression)) ] ] ]
 ]

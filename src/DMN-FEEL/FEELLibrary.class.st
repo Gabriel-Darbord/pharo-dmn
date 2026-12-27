@@ -842,15 +842,18 @@ FEELLibrary >> range: aRange finishedBy: aValue [
 
 { #category : 'range functions' }
 FEELLibrary >> range: aRange includes: aValue [
+	"A closed end belongs to the range, whatever the other end is: (>= 2) includes 2."
 
 	<feel: 'includes' with: 'range: range, point: any' answers: 'boolean'>
 	<feel: 'includes' with: 'range1: range, range2: range' answers: 'boolean'>
-	| second |
+	| second isInside |
 	second := self rangeOf: aValue.
-	^ self
-		  answer: (self both: (self start: aRange isNotAfter: second) and: (self end: second isNotAfter: aRange))
-		  about: aRange
-		  and: aValue
+	isInside := self both: (self start: aRange isNotAfter: second) and: (self end: second isNotAfter: aRange).
+	(self isRange: aValue) ifFalse: [
+		isInside := self
+			            either: isInside
+			            or: (self either: (self startOf: aRange isLike: second) or: (self endOf: aRange isLike: second)) ].
+	^ self answer: isInside about: aRange and: aValue
 ]
 
 { #category : 'range functions' }
