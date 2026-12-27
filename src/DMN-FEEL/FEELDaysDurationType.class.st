@@ -26,14 +26,14 @@ FEELDaysDurationType >> name [
 { #category : 'analysis' }
 FEELDaysDurationType >> placeOf: aValue [
 
-	^ aValue nanoseconds
+	^ aValue amount // 1000000000
 ]
 
 { #category : 'analysis' }
 FEELDaysDurationType >> placeStep [
 	"A day."
 
-	^ 86400 * 1000000000
+	^ 86400
 ]
 
 { #category : 'accessing' }
@@ -45,5 +45,5 @@ FEELDaysDurationType >> properties [
 { #category : 'analysis' }
 FEELDaysDurationType >> valueAt: anInteger like: aValue [
 
-	^ FEELDaysDuration nanoseconds: anInteger
+	^ FEELDaysDuration nanoseconds: anInteger * 1000000000
 ]

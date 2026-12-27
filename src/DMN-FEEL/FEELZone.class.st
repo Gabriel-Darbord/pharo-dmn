@@ -12,6 +12,13 @@ Class {
 	#tag : 'Values'
 }
 
+{ #category : 'accessing' }
+FEELZone class >> greatestOffset [
+	"Eighteen hours, in seconds. No text may name a greater one."
+
+	^ 18 * 3600
+]
+
 { #category : 'instance creation' }
 FEELZone class >> named: aName [
 	"Signal a FEELFailure when the system does not know the place."

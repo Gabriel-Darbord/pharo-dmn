@@ -12,9 +12,23 @@ Class {
 }
 
 { #category : 'analysis' }
+FEELTimeType >> haveOrder: someValues [
+	"A time without an offset is compared by its clock, and one with an offset by UTC. The two orders are the same when all offsets are."
+
+	^ (someValues collect: [ :each | each offset ] as: Set) size <= 1
+]
+
+{ #category : 'analysis' }
 FEELTimeType >> isLine [
 
 	^ true
+]
+
+{ #category : 'analysis' }
+FEELTimeType >> lastPlace [
+	"The last second of the day."
+
+	^ 86399
 ]
 
 { #category : 'private' }
@@ -41,14 +55,14 @@ FEELTimeType >> name [
 { #category : 'analysis' }
 FEELTimeType >> placeOf: aValue [
 
-	^ aValue nanoseconds
+	^ aValue seconds
 ]
 
 { #category : 'analysis' }
 FEELTimeType >> placeStep [
 	"An hour."
 
-	^ 3600 * 1000000000
+	^ 3600
 ]
 
 { #category : 'accessing' }
@@ -66,23 +80,28 @@ FEELTimeType >> subtract: left minus: right [
 
 { #category : 'analysis' }
 FEELTimeType >> valueAfter: aValue [
+	"After the last second of the day come only times with an offset further to the west."
 
-	| last |
-	last := 86400 * 1000000000 - 1.
-	aValue nanoseconds = last ifTrue: [ ^ nil ].
-	^ self valueAt: (aValue nanoseconds + self placeStep min: last) like: aValue
+	| latest |
+	aValue seconds < self lastPlace ifTrue: [ ^ self valueAt: (aValue seconds + self placeStep min: self lastPlace) like: aValue ].
+	aValue zone ifNil: [ ^ nil ].
+	latest := FEELTime nanoseconds: self lastPlace * 1000000000 zone: (FEELZone offset: FEELZone greatestOffset negated).
+	^ (self is: aValue lessThan: latest) ifTrue: [ latest ]
 ]
 
 { #category : 'analysis' }
 FEELTimeType >> valueAt: anInteger like: aValue [
 
-	^ FEELTime nanoseconds: anInteger zone: (aValue ifNotNil: [ aValue zone ])
+	^ FEELTime nanoseconds: anInteger * 1000000000 zone: (aValue ifNotNil: [ aValue zone ])
 ]
 
 { #category : 'analysis' }
 FEELTimeType >> valueBefore: aValue [
-	"The day starts at midnight."
+	"Before midnight come only times with an offset further to the east."
 
-	aValue nanoseconds = 0 ifTrue: [ ^ nil ].
-	^ self valueAt: (aValue nanoseconds - self placeStep max: 0) like: aValue
+	| earliest |
+	aValue seconds > 0 ifTrue: [ ^ self valueAt: (aValue seconds - self placeStep max: 0) like: aValue ].
+	aValue zone ifNil: [ ^ nil ].
+	earliest := FEELTime nanoseconds: 0 zone: (FEELZone offset: FEELZone greatestOffset).
+	^ (self is: earliest lessThan: aValue) ifTrue: [ earliest ]
 ]

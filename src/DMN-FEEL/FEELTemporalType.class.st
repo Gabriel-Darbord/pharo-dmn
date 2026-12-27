@@ -21,14 +21,16 @@ FEELTemporalType >> add: left with: right [
 
 { #category : 'operations' }
 FEELTemporalType >> is: aValue equalTo: another [
+	"The parts of a second do not count."
 
-	^ (self magnitudeOf: aValue beside: another) // 1000000000 = ((self magnitudeOf: another beside: aValue) // 1000000000)
+	^ (self secondsOf: aValue beside: another) = (self secondsOf: another beside: aValue)
 ]
 
 { #category : 'operations' }
 FEELTemporalType >> is: aValue lessThan: another [
+	"The parts of a second do not count here either: of two values that are equal, none is the smaller one."
 
-	^ (self magnitudeOf: aValue beside: another) < (self magnitudeOf: another beside: aValue)
+	^ (self secondsOf: aValue beside: another) < (self secondsOf: another beside: aValue)
 ]
 
 { #category : 'testing' }
@@ -88,6 +90,12 @@ FEELTemporalType >> property: aName of: aValue ifAbsent: aBlock [
 
 	self properties pairsDo: [ :name :selector | name = aName ifTrue: [ ^ (aValue perform: selector) asFEELValue ] ].
 	^ aBlock value
+]
+
+{ #category : 'private' }
+FEELTemporalType >> secondsOf: aValue beside: another [
+
+	^ (self magnitudeOf: aValue beside: another) // 1000000000
 ]
 
 { #category : 'operations' }

@@ -28,6 +28,24 @@ FEELDateAndTimeType >> coerceElement: aValue in: aFEELRun [
 		  ifFalse: [ super coerceElement: aValue in: aFEELRun ]
 ]
 
+{ #category : 'analysis' }
+FEELDateAndTimeType >> haveOrder: someValues [
+	"A value without an offset is compared by its clock, and one with an offset by UTC. The two orders must be the same."
+
+	| sorted |
+	(someValues allSatisfy: [ :each | each zone isNil ]) ifTrue: [ ^ true ].
+	(someValues anySatisfy: [ :each | each zone isNil ]) ifTrue: [ ^ false ].
+	sorted := someValues asArray sorted: [ :a :b | a utcNanoseconds <= b utcNanoseconds ].
+	^ (2 to: sorted size) allSatisfy: [ :index |
+			  | clocks |
+			  clocks := {
+				            (sorted at: index - 1).
+				            (sorted at: index) } collect: [ :each | each localNanoseconds // 1000000000 ].
+			  (self is: (sorted at: index - 1) equalTo: (sorted at: index))
+				  ifTrue: [ clocks first = clocks second ]
+				  ifFalse: [ clocks first < clocks second ] ]
+]
+
 { #category : 'testing' }
 FEELDateAndTimeType >> isComparable: aValue with: another [
 	"A date stands for its midnight in UTC."
@@ -60,14 +78,14 @@ FEELDateAndTimeType >> name [
 { #category : 'analysis' }
 FEELDateAndTimeType >> placeOf: aValue [
 
-	^ aValue date daysSinceEpoch * 86400 * 1000000000 + aValue time nanoseconds
+	^ aValue utcNanoseconds // 1000000000
 ]
 
 { #category : 'analysis' }
 FEELDateAndTimeType >> placeStep [
 	"A day."
 
-	^ 86400 * 1000000000
+	^ 86400
 ]
 
 { #category : 'accessing' }
@@ -80,7 +98,10 @@ FEELDateAndTimeType >> properties [
 { #category : 'analysis' }
 FEELDateAndTimeType >> valueAt: anInteger like: aValue [
 
-	^ [ FEELDateAndTime localNanoseconds: anInteger zone: (aValue ifNotNil: [ aValue time zone ]) ]
+	^ [
+		  (aValue ifNotNil: [ aValue zone ])
+			  ifNil: [ FEELDateAndTime localNanoseconds: anInteger * 1000000000 zone: nil ]
+			  ifNotNil: [ :zone | FEELDateAndTime utcNanoseconds: anInteger * 1000000000 zone: zone ] ]
 		  on: FEELFailure
 		  do: [ nil ]
 ]

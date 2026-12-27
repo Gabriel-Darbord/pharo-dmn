@@ -130,8 +130,7 @@ DMNAxis >> findType [
 	type finiteValues ifNotNil: [ ^ self ].
 	type isLine ifFalse: [ ^ obstacle := 'values of the type {1} cannot be cut into pieces' format: { type name } ].
 	constants := constants select: [ :each | each feelType class = type class ].
-	(constants anySatisfy: [ :each | (type is: each lessThan: constants first) isNil ]) ifTrue: [
-		obstacle := 'the values in the cells have no order' ]
+	(type haveOrder: constants) ifFalse: [ obstacle := 'the values in the cells have no order' ]
 ]
 
 { #category : 'initialization' }
@@ -191,9 +190,9 @@ DMNAxis >> obstacle [
 DMNAxis >> piecesBeside: points [
 	"Nobody asks for the order, so all other values are one piece."
 
-	| other |
-	other := (type valueAfter: points last) ifNil: [ type valueBefore: points first ].
-	^ (points collect: [ :each | DMNSegment point: each ] as: Array) copyWith: (DMNSegment from: nil to: nil with: other)
+	| pieces |
+	pieces := points collect: [ :each | DMNSegment point: each ] as: Array.
+	^ (self valueBeside: points) ifNil: [ pieces ] ifNotNil: [ :other | pieces copyWith: (DMNSegment from: nil to: nil with: other) ]
 ]
 
 { #category : 'private' }
@@ -403,4 +402,14 @@ DMNAxis >> textOf: aSet [
 		detect: [ :each | each isPoint not and: [ each low isNil and: [ each high isNil ] ] ]
 		ifFound: [ ^ 'not({1})' format: { (self listOf: (segments reject: [ :each | found includes: each ])) } ].
 	^ ', ' join: ((self runsOf: found) collect: [ :each | self textFrom: each first to: each last ])
+]
+
+{ #category : 'private' }
+DMNAxis >> valueBeside: points [
+	"Answer a value that is none of the points, or nil when there is none."
+
+	(type valueAfter: points last) ifNotNil: [ :value | ^ value ].
+	(type valueBefore: points first) ifNotNil: [ :value | ^ value ].
+	points overlappingPairsDo: [ :low :high | (type valueBetween: low and: high) ifNotNil: [ :value | ^ value ] ].
+	^ nil
 ]

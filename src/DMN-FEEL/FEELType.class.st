@@ -318,6 +318,13 @@ FEELType >> hash [
 	^ self class hash
 ]
 
+{ #category : 'analysis' }
+FEELType >> haveOrder: someValues [
+	"Say whether the values stand in one order, whatever I compare them with."
+
+	^ someValues allSatisfy: [ :each | (self is: each lessThan: someValues first) isNotNil ]
+]
+
 { #category : 'testing' }
 FEELType >> includes: aValue [
 	"Say whether the value is an instance of me, for the operator instance of. No type but Null includes null."

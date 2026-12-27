@@ -36,7 +36,7 @@ DMNRandomTable class >> random: aRandom [
 { #category : 'private' }
 DMNRandomTable >> addInput: aSymbol at: anInteger [
 
-	table input: (self nameAt: anInteger) type: aSymbol asString.
+	table input: (self nameAt: anInteger) type: (self typeFor: aSymbol).
 	(random nextInteger: 5) = 1 ifTrue: [ table inputs last values: (self allowedValuesFor: aSymbol) ]
 ]
 
@@ -46,6 +46,9 @@ DMNRandomTable >> allowedValuesFor: aSymbol [
 	aSymbol = #boolean ifTrue: [ ^ self oneOf: #( 'true' 'true, false' ) ].
 	aSymbol = #string ifTrue: [ ^ self oneOf: #( '"a", "b"' '"a", "b", "c", "d"' 'not("a")' ) ].
 	aSymbol = #date ifTrue: [ ^ '>= @"2024-01-01"' ].
+	aSymbol = #time ifTrue: [ ^ self oneOf: #( '>= @"12:00:00"' '@"00:00:00", @"23:59:59"' ) ].
+	aSymbol = #timeInZone ifTrue: [ ^ '<= @"23:59:59Z"' ].
+	aSymbol = #dateAndTime ifTrue: [ ^ '> @"2024-03-31T00:30:00Z"' ].
 	^ self oneOf: #( '[1..4]' '> 2' '1, 2, 3' )
 ]
 
@@ -67,10 +70,15 @@ DMNRandomTable >> cellFor: aSymbol [
 
 { #category : 'private' }
 DMNRandomTable >> constantsFor: aSymbol [
+	"In their order."
 
 	aSymbol = #boolean ifTrue: [ ^ #( 'true' 'false' ) ].
 	aSymbol = #string ifTrue: [ ^ #( '"a"' '"b"' '"c"' ) ].
 	aSymbol = #date ifTrue: [ ^ #( 'date("2024-01-01")' '@"2024-01-02"' '@"2024-01-05"' ) ].
+	aSymbol = #time ifTrue: [ ^ #( '@"00:00:00"' 'time("12:00:00")' '@"12:00:01"' '@"23:59:59"' ) ].
+	aSymbol = #timeInZone ifTrue: [ ^ #( '@"00:00:00Z"' '@"12:00:00Z"' '@"23:59:59Z"' ) ].
+	aSymbol = #dateAndTime ifTrue: [
+		^ #( '@"2024-03-31T00:30:00Z"' '@"2024-03-31T03:30:00@Europe/Paris"' '@"2024-03-31T03:30:01+02:00"' ) ].
 	^ #( '1' '2' '3' '4' '5' )
 ]
 
@@ -119,7 +127,7 @@ DMNRandomTable >> setRandom: aRandom [
 	isOpen := false.
 	table := DMNDecisionTable new.
 	table hitPolicy: (self oneOf: #( 'UNIQUE' 'UNIQUE' 'ANY' )).
-	kinds := (1 to: (random nextInteger: 3)) collect: [ :index | self oneOf: #( number number boolean string date ) ] as: Array.
+	kinds := (1 to: (random nextInteger: 3)) collect: [ :index | self oneOf: #( number number boolean string date time timeInZone dateAndTime ) ] as: Array.
 	kinds doWithIndex: [ :kind :index | self addInput: kind at: index ].
 	table output: 'Result'.
 	(random nextInteger: 6) timesRepeat: [
@@ -146,6 +154,35 @@ DMNRandomTable >> testFor: aSymbol [
 	^ (self oneOf: forms) format: (self pairOf: constants)
 ]
 
+{ #category : 'private' }
+DMNRandomTable >> textsFor: aSymbol [
+	"The values to try, in FEEL: each constant, and one before, between and after them."
+
+	aSymbol = #boolean ifTrue: [ ^ #( 'true' 'false' ) ].
+	aSymbol = #string ifTrue: [ ^ #( '""' '"a"' '"aa"' '"b"' '"bb"' '"c"' '"d"' ) ].
+	aSymbol = #date ifTrue: [ ^ (1 to: 7) collect: [ :each | 'date("2023-12-31") + duration("P{1}D")' format: { (each - 1) } ] ].
+	aSymbol = #time ifTrue: [
+		^ #( '@"00:00:00"' '@"00:00:01"' '@"11:59:59"' '@"12:00:00"' '@"12:00:00.5"' '@"12:00:01"' '@"17:00:00"' '@"23:59:58"'
+		     '@"23:59:59"' '@"23:59:59.9"' ) ].
+	aSymbol = #timeInZone ifTrue: [
+		^ #( '@"00:00:00+18:00"' '@"01:00:00+02:00"' '@"00:00:00Z"' '@"00:00:00"' '@"00:00:01"' '@"12:00:00+02:00"'
+		     '@"14:00:00+02:00"' '@"12:00:00"' '@"17:00:00@Europe/Paris"' '@"23:59:59"' '@"18:59:59-05:00"' '@"19:00:00-05:00"'
+		     '@"23:59:59-18:00"' ) ].
+	aSymbol = #dateAndTime ifTrue: [
+		^ #( '@"2024-03-30T23:00:00Z"' '@"2024-03-31T00:30:00Z"' '@"2024-03-31T01:30:00@Europe/Paris"' '@"2024-03-31T00:30:00"'
+		     '@"2024-03-31T03:00:00+02:00"' '@"2024-03-31T01:00:00"' '@"2024-03-31T01:30:00Z"' '@"2024-03-31T03:30:00"'
+		     '@"2024-03-31T03:30:01"' '@"2024-03-31T01:30:01Z"' '@"2024-04-01T00:00:00"' '@"2024-04-01T00:00:00Z"' ) ].
+	^ (1 to: 11) collect: [ :each | each printString , ' / 2' ]
+]
+
+{ #category : 'private' }
+DMNRandomTable >> typeFor: aSymbol [
+
+	aSymbol = #timeInZone ifTrue: [ ^ 'time' ].
+	aSymbol = #dateAndTime ifTrue: [ ^ 'date and time' ].
+	^ aSymbol asString
+]
+
 { #category : 'accessing' }
 DMNRandomTable >> values [
 	"For each input the values to try."
@@ -158,12 +195,8 @@ DMNRandomTable >> valuesFor: aSymbol at: anInteger [
 	"Null is a case only where a cell speaks of it."
 
 	| found |
-	aSymbol = #boolean ifTrue: [ found := #( true false ) ].
-	aSymbol = #string ifTrue: [ found := #( '' 'a' 'aa' 'b' 'bb' 'c' 'd' ) ].
-	aSymbol = #date ifTrue: [
-		found := (1 to: 7) collect: [ :each | FEEL evaluate: 'date("2023-12-31") + duration("P1D") * i' with: { ('i' -> (each - 1)) } ] ].
-	aSymbol = #number ifTrue: [ found := (1 to: 11) collect: [ :each | FEEL evaluate: 'i / 2' with: { ('i' -> each) } ] ].
+	found := (self textsFor: aSymbol) collect: [ :each | FEEL evaluate: each ] as: Array.
 	^ (table rules anySatisfy: [ :each | (each conditions at: anInteger) includesSubstring: 'null' ])
-		  ifTrue: [ found asArray copyWith: nil ]
-		  ifFalse: [ found asArray ]
+		  ifTrue: [ found copyWith: nil ]
+		  ifFalse: [ found ]
 ]

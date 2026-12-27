@@ -403,6 +403,34 @@ DMNAnalysisTest >> testTablesOfAModel [
 ]
 
 { #category : 'tests' }
+DMNAnalysisTest >> testTimesAtTheEndOfTheDay [
+	"No time comes after 23:59:59, but some come before."
+
+	self
+		assert: (self timesWith: #( '@"12:00:00"' '@"23:59:59"' ))
+		faults: #( 'no rule covers: T not(@"12:00:00", @"23:59:59")' )
+		doubts: #(  ).
+	self
+		assert: (self timesWith: #( '@"00:00:00"' '@"23:59:59"' ))
+		faults: #( 'no rule covers: T not(@"00:00:00", @"23:59:59")' )
+		doubts: #(  ).
+	self assert: (self timesWith: #( 'not(@"23:59:59")' '@"23:59:59"' )) faults: #(  ) doubts: #(  ).
+	self assert: (self timesWith: #( '< @"12:00:00"' '[@"12:00:00"..@"23:59:59"]' )) faults: #(  ) doubts: #(  )
+]
+
+{ #category : 'tests' }
+DMNAnalysisTest >> testTimesInSeveralZones [
+	"A time without an offset is before the second one of the cells and after the first one, by its clock. By UTC the order is another one."
+
+	self
+		assert: (self timesWith: #( '< @"12:00:00+05:00"' '>= @"11:00:00Z"' ))
+		faults: #(  )
+		doubts:
+			#( 'rules 1 and 2 may overlap. It depends on the cell `< @"12:00:00+05:00"` of rule 1, T (the values in the cells have no order)'
+			   'perhaps no rule covers any case. It depends on the cell `< @"12:00:00+05:00"` of rule 1, T (the values in the cells have no order)' )
+]
+
+{ #category : 'tests' }
 DMNAnalysisTest >> testTooManyCases [
 	"The search gives up and says so."
 
@@ -433,4 +461,14 @@ DMNAnalysisTest >> testValuesOfSeveralTypes [
 		faults: #(  )
 		doubts: #( 'rules 1 and 2 may overlap. It depends on the cell `1` of rule 1, Code (the cells hold values of several types)'
 			   'perhaps no rule covers any case. It depends on the cell `1` of rule 1, Code (the cells hold values of several types)' )
+]
+
+{ #category : 'private' }
+DMNAnalysisTest >> timesWith: someCells [
+
+	^ self table: [ :table |
+			  table
+				  input: 'T' type: 'time';
+				  output: 'Result'.
+			  someCells do: [ :each | table rule: { each } gives: #( '1' ) ] ]
 ]

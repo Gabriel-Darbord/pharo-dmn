@@ -228,7 +228,7 @@ FEELTemporalReader >> readZone [
 	self skip: $:.
 	seconds := seconds + ((self readPartBelow: 60) * 60).
 	(stream peekFor: $:) ifTrue: [ seconds := seconds + (self readPartBelow: 60) ].
-	seconds > (18 * 3600) ifTrue: [ self fail ].
+	seconds > FEELZone greatestOffset ifTrue: [ self fail ].
 	^ FEELZone offset: sign * seconds
 ]
 

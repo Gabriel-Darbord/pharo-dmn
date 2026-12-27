@@ -11,12 +11,6 @@ Class {
 	#tag : 'Types'
 }
 
-{ #category : 'operations' }
-FEELMonthsDurationType >> is: aValue equalTo: another [
-
-	^ aValue amount = another amount
-]
-
 { #category : 'analysis' }
 FEELMonthsDurationType >> isLine [
 
@@ -39,6 +33,13 @@ FEELMonthsDurationType >> placeOf: aValue [
 FEELMonthsDurationType >> properties [
 
 	^ #( 'years' #years 'months' #months )
+]
+
+{ #category : 'private' }
+FEELMonthsDurationType >> secondsOf: aValue beside: another [
+	"A month has no number of seconds, and is compared as it is."
+
+	^ aValue amount
 ]
 
 { #category : 'analysis' }

@@ -59,9 +59,10 @@ table analysis doubts first text. "'rules 1 and 2 may overlap. It depends on the
 - cells and default values that need a value of the run;
 - inputs that are computed, or two columns that read the same input;
 - allowed values that cannot be listed as constants;
-- a table that is so large that the search stops.
+- a table that is so large that the search stops;
+- a column of times, or of dates with times, whose cells do not share one time zone. Such values have no common order.
 
-A column of dates with times is read as if all its values had the same kind of time zone as the constants.
+The values of such a column are read as if they had the same kind of time zone as the cells. Times are compared in whole seconds, as the standard says, so nothing lies between `23:59:58` and `23:59:59`.
 
 ## How it was checked
 
