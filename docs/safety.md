@@ -35,6 +35,7 @@ run limits: (FEELLimits new steps: 1000; yourself).
 
 - Long lists and strings count too, before they are made. So a run also stops before it fills the memory.
 - A list can hold the same list many times, so a short text can stand for a list without end. Each part counts each time that the run compares it, looks into it or prints it.
+- The values that you give to a run count too, because they may come from another model. Set the limits before you give the values.
 - A number with a huge exponent, such as `1e999999999`, is no trouble. A function that needs a small number gives `null` for it.
 - A regular expression counts each trial. A bad pattern stops at the limit too.
 - The limit is a number of steps and not a time, so that the same model stops at the same place on every machine.

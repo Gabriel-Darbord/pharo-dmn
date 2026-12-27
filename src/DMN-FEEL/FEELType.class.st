@@ -88,7 +88,7 @@ FEELType class >> default [
 FEELType class >> expressionOf: aValue [
 	"Answer a text with quotes around the strings, as in an expression."
 
-	^ String streamContents: [ :stream | aValue feelType store: aValue on: stream ]
+	^ FEELRun activeDo: [ String streamContents: [ :stream | aValue feelType store: aValue on: stream ] ]
 ]
 
 { #category : 'accessing' }
@@ -218,7 +218,7 @@ FEELType class >> string [
 FEELType class >> textOf: aValue [
 	"Answer the text that string() answers."
 
-	^ String streamContents: [ :stream | aValue feelType print: aValue on: stream ]
+	^ FEELRun activeDo: [ String streamContents: [ :stream | aValue feelType print: aValue on: stream ] ]
 ]
 
 { #category : 'accessing' }

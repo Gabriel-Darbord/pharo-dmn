@@ -116,7 +116,9 @@ FEELFunction >> types [
 FEELFunction >> valueWithArguments: someObjects [
 	"Call me from Pharo. Signal a FEELFailure where FEEL answers null because of an error."
 
-	^ self valueWithArguments: someObjects asFEELValue in: FEELRun new
+	| run |
+	run := FEELRun new.
+	^ self valueWithArguments: (run feelValueOf: someObjects) in: run
 ]
 
 { #category : 'evaluating' }

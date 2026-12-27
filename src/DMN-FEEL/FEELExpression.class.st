@@ -39,9 +39,9 @@ FEELExpression class >> on: aString [
 
 { #category : 'accessing' }
 FEELExpression >> at: aName put: anObject [
-	"Give the name a value: a number, a string, a boolean, a collection, a dictionary, a date, a time, a duration or a FEELFunction."
+	"Give the name a value: a number, a string, a boolean, a collection, a dictionary, a date, a time, a duration or a FEELFunction. My limits hold for this work too, so set them before."
 
-	bindings at: (FEELNames normalize: aName) put: anObject asFEELValue.
+	bindings at: (FEELNames normalize: aName) put: ((FEELRun limits: limits) feelValueOf: anObject).
 	^ anObject
 ]
 

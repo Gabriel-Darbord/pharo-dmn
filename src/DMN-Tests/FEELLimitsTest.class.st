@@ -92,8 +92,54 @@ FEELLimitsTest >> testAPatternThatTriesTooMuchIsStopped [
 ]
 
 { #category : 'tests' }
+FEELLimitsTest >> testAValueOfAnotherRunIsStopped [
+	"A short text makes this value at once, and then the program gives it to another run."
+
+	| value limits model run table |
+	value := self valueThatSharesItsParts.
+	limits := FEELLimits new
+		          steps: 10000;
+		          yourself.
+	self
+		should: [
+				(FEEL expression: 'count(a)')
+					limits: limits;
+					at: 'a' put: value ]
+		raise: FEELLimitExceeded.
+	self should: [ (FEEL evaluate: 'function(a) 1') valueWithArguments: { value } ] raise: FEELLimitExceeded.
+	self should: [ FEELType textOf: value ] raise: FEELLimitExceeded.
+	self should: [ FEELType expressionOf: value ] raise: FEELLimitExceeded.
+	model := DMNModel named: 'Limits'.
+	model addInput: 'I' type: 'Any'.
+	(model addDecision: 'F' type: 'Any') expression: 'function(a) 1'.
+	{
+		[ run at: 'I' put: value ].
+		[ run call: 'F' with: { value } ].
+		[ run call: 'F' with: { ('a' -> value) } asDictionary ] } do: [ :each |
+			run := model newRun.
+			run limits: limits.
+			self should: each raise: FEELLimitExceeded ].
+	table := DMNDecisionTable new.
+	table
+		input: 'T';
+		output: 'R';
+		rule: #( '-' ) gives: #( '1' ).
+	self should: [ table runWith: { ('T' -> value) } ] raise: FEELLimitExceeded
+]
+
+{ #category : 'tests' }
 FEELLimitsTest >> testAnEndlessCallIsStopped [
 
 	self assertStopped: '{f: function(n) f(n + 1), r: f(1)}.r'.
 	self assertStopped: '{f: function(n) f(n) + f(n), r: f(1)}.r'
+]
+
+{ #category : 'private' }
+FEELLimitsTest >> valueThatSharesItsParts [
+	"Forty lists, each of which holds the one before it twice."
+
+	^ (1 to: 40) inject: #( 1 2 ) asFEELValue into: [ :part :level |
+			  {
+				  part.
+				  part } ]
 ]

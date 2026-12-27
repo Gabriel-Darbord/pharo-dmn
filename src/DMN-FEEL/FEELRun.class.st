@@ -34,6 +34,13 @@ Class {
 }
 
 { #category : 'limits' }
+FEELRun class >> activeDo: aBlock [
+	"Run the block in the active run. Without one, a new run with the usual limits counts the work."
+
+	^ FEELActiveRun value ifNil: [ self new activeDo: aBlock ] ifNotNil: [ aBlock value ]
+]
+
+{ #category : 'limits' }
 FEELRun class >> countSteps: anInteger [
 	"Count the work of a value that knows no run. Outside of a run nobody counts."
 
@@ -62,6 +69,13 @@ FEELRun >> addProblem: aFEELProblem [
 	"Keep the first ones: a problem in a large loop comes again and again."
 
 	problems size < 1000 ifTrue: [ problems add: (aFEELProblem place: place) ]
+]
+
+{ #category : 'limits' }
+FEELRun >> feelValueOf: anObject [
+	"Answer the value of FEEL for an object that the program gives me. It may be the value of another run and share its parts, so I count the work."
+
+	^ self activeDo: [ anObject asFEELValue ]
 ]
 
 { #category : 'initialization' }

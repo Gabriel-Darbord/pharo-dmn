@@ -64,7 +64,7 @@ DMNRun >> atNode: aDMNNode put: anObject [
 	values removeAll.
 	tables removeAll.
 	problems removeAll.
-	inputs at: aDMNNode put: anObject asFEELValue.
+	inputs at: aDMNNode put: (self feelValueOf: anObject).
 	^ anObject
 ]
 
@@ -78,8 +78,8 @@ DMNRun >> call: aName with: someValues [
 	^ self within: (model nodeNamed: aName) do: [
 			  [
 				  someValues isDictionary
-					  ifTrue: [ function valueWithArguments: someValues values asFEELValue names: someValues keys in: self ]
-					  ifFalse: [ function valueWithArguments: someValues asFEELValue in: self ] ]
+					  ifTrue: [ function valueWithArguments: (self feelValueOf: someValues values) names: someValues keys in: self ]
+					  ifFalse: [ function valueWithArguments: (self feelValueOf: someValues) in: self ] ]
 				  on: FEELFailure , ArithmeticError
 				  do: [ :failure |
 						  self addProblem: (FEELProblem text: failure messageText).

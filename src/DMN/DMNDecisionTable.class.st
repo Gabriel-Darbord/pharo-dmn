@@ -273,9 +273,9 @@ DMNDecisionTable >> runWith: aDictionary [
 	"Run me without a model. The dictionary, or a collection of associations, goes from names to values. Answer a DMNTableResult."
 
 	| run values |
-	values := (aDictionary as: Dictionary) asFEELValue.
-	self compileFor: values.
 	run := DMNRun new.
+	values := run feelValueOf: (aDictionary as: Dictionary).
+	self compileFor: values.
 	run activeDo: [ self valueIn: (FEELScope run: run bindings: values) ].
 	^ run tables first
 ]
