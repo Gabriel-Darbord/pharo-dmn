@@ -26,6 +26,7 @@ FEELTest class >> does: anInput match: aValue [
 	(self isRange: aValue) ifTrue: [ ^ self does: anInput matchRange: aValue ].
 	aValue feelType isList ifFalse: [ ^ FEELType is: anInput equalTo: aValue ].
 	(anInput feelType isList and: [ FEELType is: anInput sameAs: aValue ]) ifTrue: [ ^ true ].
+	FEELRun countSteps: aValue size.
 	^ aValue anySatisfy: [ :each |
 			  (self isRange: each)
 				  ifTrue: [ (self does: anInput matchRange: each) == true ]

@@ -44,7 +44,9 @@ FEELIfNode >> setCondition: aNode then: thenNode else: elseNode [
 { #category : 'accessing' }
 FEELIfNode >> staticType [
 
-	^ consequence staticType isAny
+	| type |
+	type := consequence staticType.
+	^ type isAny
 		  ifTrue: [ alternative staticType ]
-		  ifFalse: [ consequence staticType ]
+		  ifFalse: [ type ]
 ]

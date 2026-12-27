@@ -17,6 +17,17 @@ Class {
 	#tag : 'Functions'
 }
 
+{ #category : 'private' }
+FEELBuiltin >> call: aSignature with: someValues in: aFEELRun [
+	"A method of the library may answer any number of Pharo. All else that it answers is a value of FEEL already, and a list may be too large to convert it again."
+
+	| answer |
+	answer := aFEELRun nested: [ aFEELRun library perform: aSignature selector withArguments: someValues asArray ].
+	^ answer isNumber
+		  ifTrue: [ answer asFEELValue ]
+		  ifFalse: [ answer ]
+]
+
 { #category : 'accessing' }
 FEELBuiltin >> feelType [
 
@@ -47,8 +58,7 @@ FEELBuiltin >> try: someSignatures converting: aBlock in: aFEELRun [
 			arguments := [ aBlock value: signature ]
 				             on: FEELFailure
 				             do: [ :failure | index = someSignatures size ifTrue: [ failure pass ] ].
-			arguments ifNotNil: [
-				^ aFEELRun nested: [ (aFEELRun library perform: signature selector withArguments: arguments asArray) asFEELValue ] ] ]
+			arguments ifNotNil: [ ^ self call: signature with: arguments in: aFEELRun ] ]
 ]
 
 { #category : 'evaluating' }

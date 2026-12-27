@@ -69,7 +69,9 @@ DMNConditional >> if: aDMNExpression then: thenExpression else: elseExpression [
 { #category : 'private' }
 DMNConditional >> typeOfParts [
 
-	^ consequence staticType isAny
+	| first |
+	first := consequence staticType.
+	^ first isAny
 		  ifTrue: [ alternative staticType ]
-		  ifFalse: [ consequence staticType ]
+		  ifFalse: [ first ]
 ]

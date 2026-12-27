@@ -19,9 +19,19 @@ Class {
 }
 
 { #category : 'instance creation' }
-FEELDuration class >> amount: anInteger [
+FEELDuration class >> amount: aNumber [
+	"Only the part before the point counts. Signal a FEELFailure for more digits than anybody needs: a duration that grows in a loop would fill the memory."
 
-	^ self basicNew setAmount: anInteger
+	(aNumber between: self greatestAmount negated and: self greatestAmount) ifFalse: [
+		FEELFailure signal: 'The duration is too long' ].
+	^ self basicNew setAmount: aNumber truncated
+]
+
+{ #category : 'instance creation' }
+FEELDuration class >> greatestAmount [
+	"In nanoseconds, this is much longer than the time from the first to the last date."
+
+	^ 10 raisedTo: 60
 ]
 
 { #category : 'comparing' }

@@ -25,7 +25,7 @@ FEELDurationType >> add: left with: right [
 FEELDurationType >> divide: left by: right [
 	"A duration divided by a duration is a number."
 
-	(FEELType number includes: right) ifTrue: [ ^ left class amount: (left amount asDecimal / right) truncated ].
+	(FEELType number includes: right) ifTrue: [ ^ left class amount: left amount asDecimal / right ].
 	^ (self includes: right)
 		  ifTrue: [ left amount asDecimal / right amount asDecimal ]
 		  ifFalse: [ super divide: left by: right ]
@@ -47,7 +47,7 @@ FEELDurationType >> magnitudeOf: aValue [
 FEELDurationType >> multiply: left by: right [
 
 	^ (FEELType number includes: right)
-		  ifTrue: [ left class amount: (left amount asDecimal * right) truncated ]
+		  ifTrue: [ left class amount: left amount asDecimal * right ]
 		  ifFalse: [ super multiply: left by: right ]
 ]
 

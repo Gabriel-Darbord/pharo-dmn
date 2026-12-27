@@ -276,7 +276,7 @@ DMNDecisionTable >> runWith: aDictionary [
 	values := (aDictionary as: Dictionary) asFEELValue.
 	self compileFor: values.
 	run := DMNRun new.
-	self valueIn: (FEELScope run: run bindings: values).
+	run activeDo: [ self valueIn: (FEELScope run: run bindings: values) ].
 	^ run tables first
 ]
 

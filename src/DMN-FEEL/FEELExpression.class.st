@@ -52,7 +52,7 @@ FEELExpression >> evaluate: aBlock [
 	node := aBlock value: (FEELParser on: source names: (FEELNames types: (bindings collect: [ :each | each feelType ]))).
 	run := FEELRun limits: limits.
 	now ifNotNil: [ run now: now ].
-	^ node valueIn: (FEELScope run: run bindings: bindings)
+	^ run activeDo: [ node valueIn: (FEELScope run: run bindings: bindings) ]
 ]
 
 { #category : 'initialization' }

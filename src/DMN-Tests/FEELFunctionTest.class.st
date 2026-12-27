@@ -84,6 +84,22 @@ FEELFunctionTest >> testNamedArguments [
 ]
 
 { #category : 'tests' }
+FEELFunctionTest >> testNumbersWithAHugeExponent [
+	"No Integer holds them, and this is no error."
+
+	self assert: 'odd(1e999999999)' gives: false.
+	self assert: 'even(1e999999999)' gives: true.
+	self assert: 'substring("abc", 2, 1e999999999)' gives: 'bc'.
+	self assert: 'modulo(7, 1e999999999)' gives: 7.
+	self assertReasonOf: (FEEL expression: 'modulo(1e999999999, 7)') hasText: 'has too many digits'.
+	self assertReasonOf: (FEEL expression: 'substring("abc", 1e999999999)') hasText: 'There is no position 1E+999999999 among 3'.
+	self assertReasonOf: (FEEL expression: 'date(1e999999999, 1, 1)') hasText: 'There is no day'.
+	self assertReasonOf: (FEEL expression: 'time(1, 1, 1e999000)') hasText: 'There is no time 1:1:1E+999000'.
+	self assertReasonOf: (FEEL expression: 'decimal(1, 1e999999999)') hasText: 'The scale is'.
+	self assertReasonOf: (FEEL expression: 'duration("P1D") * 1e999000') hasText: 'The duration is too long'
+]
+
+{ #category : 'tests' }
 FEELFunctionTest >> testOnlyAWholeArgumentIsTakenOutOfItsList [
 
 	self assert: (FEEL evaluate: 'sum([1])') equals: 1.
@@ -109,7 +125,7 @@ FEELFunctionTest >> testStringJoinKeepsEmptyStrings [
 FEELFunctionTest >> testTypeOfAFunctionWithSeveralSignatures [
 	"abs takes a number or a duration, so it may stand for a function of either."
 
-	self assert: (FEEL evaluate: 'abs instance of function<number> -> number') equals: true.
-	self assert: (FEEL evaluate: 'abs instance of function<years and months duration> -> years and months duration') equals: true.
-	self assert: (FEEL evaluate: 'abs instance of function<string> -> number') equals: false
+	self assert: (FEEL evaluate: 'abs instance of function<number> -> number').
+	self assert: (FEEL evaluate: 'abs instance of function<years and months duration> -> years and months duration').
+	self deny: (FEEL evaluate: 'abs instance of function<string> -> number')
 ]

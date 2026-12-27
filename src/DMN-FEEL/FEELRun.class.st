@@ -5,6 +5,8 @@ I am one evaluation: I count the work against the FEELLimits, I keep the problem
 	(FEEL expression: '1 / 0') valueIn: run.
 	run problems
 
+While I evaluate, I am the FEELActiveRun, so that the types count the values that they compare and print with me.
+
 Instance Variables
 	limits: a FEELLimits
 	steps: an Integer, the steps taken so far
@@ -31,12 +33,28 @@ Class {
 	#tag : 'Running'
 }
 
+{ #category : 'limits' }
+FEELRun class >> countSteps: anInteger [
+	"Count the work of a value that knows no run. Outside of a run nobody counts."
+
+	FEELActiveRun value ifNotNil: [ :run | run steps: anInteger ]
+]
+
 { #category : 'instance creation' }
 FEELRun class >> limits: aFEELLimits [
 
 	^ self new
 		  limits: aFEELLimits;
 		  yourself
+]
+
+{ #category : 'limits' }
+FEELRun >> activeDo: aBlock [
+	"Run the block, and count the work of the values in it as mine."
+
+	^ FEELActiveRun value == self
+		  ifTrue: [ aBlock value ]
+		  ifFalse: [ FEELActiveRun value: self during: aBlock ]
 ]
 
 { #category : 'problems' }
@@ -81,7 +99,7 @@ FEELRun >> nested: aBlock [
 	depth >= limits depth ifTrue: [
 		FEELLimitExceeded signal: ('The run made more than {1} calls inside of each other' format: { limits depth }) ].
 	depth := depth + 1.
-	^ aBlock ensure: [ depth := depth - 1 ]
+	^ [ self activeDo: aBlock ] ensure: [ depth := depth - 1 ]
 ]
 
 { #category : 'accessing' }
@@ -108,6 +126,14 @@ FEELRun >> place [
 FEELRun >> problems [
 
 	^ problems
+]
+
+{ #category : 'limits' }
+FEELRun >> read: aString [
+	"Count the work of going through a string."
+
+	self steps: aString size // 4.
+	^ aString
 ]
 
 { #category : 'limits' }

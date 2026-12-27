@@ -181,9 +181,11 @@ FEELLibrary >> choose: aList by: aBlock [
 
 { #category : 'list functions' }
 FEELLibrary >> concatenate: someLists [
+	"Count before the new list is made: one large list may stand many times in the argument."
 
 	<feel: 'concatenate' with: 'list...: lists' answers: 'list'>
-	^ self found: (Array streamContents: [ :stream | (self refuseNullIn: someLists) do: [ :each | stream nextPutAll: each ] ])
+	(self refuseNullIn: someLists) do: [ :each | run steps: each size ].
+	^ Array streamContents: [ :stream | someLists do: [ :each | stream nextPutAll: each ] ]
 ]
 
 { #category : 'context functions' }
@@ -222,7 +224,7 @@ FEELLibrary >> date: aDateAndTime andTime: aTime [
 FEELLibrary >> dateAndTimeFrom: aString [
 
 	<feel: 'date and time' with: 'from: string' answers: 'date and time'>
-	^ (FEELTemporalReader on: aString) dateAndTime
+	^ (self readerOn: aString) dateAndTime
 ]
 
 { #category : 'conversion functions' }
@@ -236,7 +238,7 @@ FEELLibrary >> dateAndTimeFromTemporal: aDateAndTime [
 FEELLibrary >> dateFrom: aString [
 
 	<feel: 'date' with: 'from: string' answers: 'date'>
-	^ (FEELTemporalReader on: aString) date
+	^ (self readerOn: aString) date
 ]
 
 { #category : 'conversion functions' }
@@ -250,7 +252,7 @@ FEELLibrary >> dateFromTemporal: aDateAndTime [
 FEELLibrary >> dateOfYear: year month: month day: day [
 
 	<feel: 'date' with: 'year: number, month: number, day: number' answers: 'date'>
-	^ FEELDate year: year truncated month: month truncated day: day truncated
+	^ FEELDate year: (self integerIn: year) month: (self integerIn: month) day: (self integerIn: day)
 ]
 
 { #category : 'date functions' }
@@ -290,7 +292,7 @@ FEELLibrary >> distinct: aList [
 FEELLibrary >> durationFrom: aString [
 
 	<feel: 'duration' with: 'from: string' answers: 'any'>
-	^ (FEELTemporalReader on: aString) duration
+	^ (self readerOn: aString) duration
 ]
 
 { #category : 'range functions' }
@@ -345,12 +347,14 @@ FEELLibrary >> exponential: aNumber [
 FEELLibrary >> flatten: aList [
 
 	<feel: 'flatten' with: 'list: list' answers: 'list'>
-	^ self found: (Array streamContents: [ :stream | self flatten: aList on: stream ])
+	^ Array streamContents: [ :stream | self flatten: aList on: stream ]
 ]
 
 { #category : 'private' }
 FEELLibrary >> flatten: aList on: aStream [
+	"Lists may share their parts, so each visit counts, also that of an empty list."
 
+	run steps: aList size.
 	run nested: [
 			aList do: [ :each |
 					each feelType isList
@@ -385,7 +389,7 @@ FEELLibrary >> in: aContext at: aKey put: aValue [
 
 	<feel: 'context put' with: 'context: context, key: string, value: any' answers: 'context'>
 	^ (self found: aContext copy)
-		  at: aKey put: aValue;
+		  at: (run read: aKey) put: aValue;
 		  yourself
 ]
 
@@ -425,7 +429,7 @@ FEELLibrary >> in: aList removeAt: position [
 FEELLibrary >> in: aString replace: pattern by: replacement flags: flags [
 
 	<feel: 'replace' with: 'input: string, pattern: string, replacement: string, flags: string!?' answers: 'string'>
-	^ (self patternFor: pattern flags: flags) replaceIn: aString by: replacement run: run
+	^ (self patternFor: pattern flags: flags) replaceIn: aString by: (run read: replacement) run: run
 ]
 
 { #category : 'list functions' }
@@ -452,13 +456,13 @@ FEELLibrary >> indexOf: aPosition in: aCollection [
 	"FEEL counts from 1, and from the end with a negative number. Signal a failure outside of the collection."
 
 	| position index |
-	position := aPosition truncated.
+	position := self integerIn: aPosition.
 	index := position < 0
 		         ifTrue: [ aCollection size + position + 1 ]
 		         ifFalse: [ position ].
 	(index between: 1 and: aCollection size) ifFalse: [
 			self refuse: ('There is no position {1} among {2}' format: {
-						 position.
+						 (FEELType textOf: aPosition).
 						 aCollection size }) ].
 	^ index
 ]
@@ -468,7 +472,18 @@ FEELLibrary >> indexesIn: aList of: anElement [
 
 	<feel: 'index of' with: 'list: list, match: any' answers: 'numbers'>
 	run steps: aList size.
-	^ (1 to: aList size) select: [ :index | FEELType is: (aList at: index) sameAs: anElement ]
+	^ (1 to: aList size)
+		  select: [ :index | FEELType is: (aList at: index) sameAs: anElement ]
+		  thenCollect: [ :index | index asDecimal ]
+]
+
+{ #category : 'private' }
+FEELLibrary >> integerIn: aNumber [
+	"Answer the part of the number before the point as an Integer. A number such as 1E+999999999 has too many digits for that. I take a smaller one for it: no position, no date and no scale comes near to either."
+
+	| greatest |
+	greatest := Decimal fromString: '1E+40'.
+	^ ((aNumber min: greatest) max: greatest negated) truncated
 ]
 
 { #category : 'range functions' }
@@ -591,6 +606,15 @@ FEELLibrary >> least: aList [
 	^ self choose: aList by: [ :each :best | FEELType is: each lessThan: best ]
 ]
 
+{ #category : 'private' }
+FEELLibrary >> lengthFrom: aNumber [
+
+	| length |
+	length := self integerIn: aNumber.
+	length < 1 ifTrue: [ self refuse: 'The length is less than 1' ].
+	^ length
+]
+
 { #category : 'list functions' }
 FEELLibrary >> list: aList contains: anElement [
 
@@ -661,6 +685,10 @@ FEELLibrary >> modulo: dividend by: divisor [
 	"The result has the sign of the divisor."
 
 	<feel: 'modulo' with: 'dividend: number, divisor: number' answers: 'number'>
+	(dividend isZero not and: [ dividend adjustedExponent - divisor adjustedExponent > 6200 ]) ifTrue: [
+			self refuse: ('{1} divided by {2} has too many digits' format: {
+						 (FEELType textOf: dividend).
+						 (FEELType textOf: divisor) }) ].
 	^ dividend \\ divisor
 ]
 
@@ -711,6 +739,7 @@ FEELLibrary >> numberFrom: aString groupedBy: grouping pointedBy: point [
 		self refuse: 'The grouping separator is a space, a comma or a point' ].
 	(point isNil or: [ #( ',' '.' ) includes: point ]) ifFalse: [ self refuse: 'The decimal separator is a comma or a point' ].
 	(grouping isNotNil and: [ grouping = point ]) ifTrue: [ self refuse: 'The two separators are the same' ].
+	run read: aString.
 	text := grouping ifNil: [ aString ] ifNotNil: [ aString copyWithoutAll: grouping ].
 	point = ',' ifTrue: [
 			(text includes: $.) ifTrue: [ self refuseNumber: aString ].
@@ -769,9 +798,7 @@ FEELLibrary >> partOf: aList from: position length: length [
 	<feel: 'sublist' with: 'list: list, start position: number, length: number?' answers: 'list'>
 	| start stop |
 	start := self indexOf: position in: aList.
-	stop := length ifNil: [ aList size ] ifNotNil: [
-			        length truncated < 1 ifTrue: [ self refuse: 'The length is less than 1' ].
-			        start + length truncated - 1 ].
+	stop := length ifNil: [ aList size ] ifNotNil: [ start + (self lengthFrom: length) - 1 ].
 	stop > aList size ifTrue: [ self refuse: 'The list ends before the part does' ].
 	^ self found: (aList copyFrom: start to: stop)
 ]
@@ -782,7 +809,7 @@ FEELLibrary >> patternFor: aString flags: flags [
 
 	| key |
 	key := {
-		       aString.
+		       (run read: aString).
 		       (flags ifNil: [ '' ]) }.
 	patterns ifNil: [ patterns := Dictionary new ].
 	patterns size > 100 ifTrue: [ patterns removeAll ].
@@ -791,9 +818,9 @@ FEELLibrary >> patternFor: aString flags: flags [
 
 { #category : 'private' }
 FEELLibrary >> positionOf: match in: aString [
-	"Answer 0 when the text does not hold the match. Compare the codes: a capital is another letter."
+	"Answer 0 when the text does not hold the match. Compare the codes: a capital is another letter. In the worst case the whole match is compared at each place of the text."
 
-	run steps: aString size // 4.
+	run steps: aString size // 4 * (match size // 100 + 1).
 	^ match ifEmpty: [ 1 ] ifNotEmpty: [ aString indexOfSubCollection: match ]
 ]
 
@@ -896,10 +923,11 @@ FEELLibrary >> range: aRange startedBy: aValue [
 
 { #category : 'conversion functions' }
 FEELLibrary >> rangeFrom: aString [
-	"The text may hold values, but no names and no operators. One end may be left out, as in [2..) and (..2]."
+	"The text may hold values, but no names and no operators. One end may be left out, as in [2..) and (..2]. To read an expression is more work than to read a string."
 
 	<feel: 'range' with: 'from: string' answers: 'range'>
 	| node |
+	run steps: aString size.
 	node := [ (FEELParser on: aString) rangeLiteral ]
 		        on: FEELSyntaxError
 		        do: [ :failure | self refuse: failure messageText ].
@@ -920,6 +948,13 @@ FEELLibrary >> rangeOf: aValue [
 ]
 
 { #category : 'private' }
+FEELLibrary >> readerOn: aString [
+
+	run steps: aString size.
+	^ FEELTemporalReader on: aString
+]
+
+{ #category : 'private' }
 FEELLibrary >> refuse: aString [
 
 	^ FEELFailure signal: aString
@@ -936,7 +971,7 @@ FEELLibrary >> refuseEmpty: aCollection [
 FEELLibrary >> refuseFractionIn: aNumber [
 	"A number with a fraction is neither even nor odd."
 
-	aNumber fractionPart isZero ifFalse: [ self refuse: (FEELType shortTextOf: aNumber) , ' is no whole number' ].
+	aNumber isIntegral ifFalse: [ self refuse: (FEELType shortTextOf: aNumber) , ' is no whole number' ].
 	^ aNumber
 ]
 
@@ -973,7 +1008,7 @@ FEELLibrary >> round: aNumber to: scale by: aSymbol [
 	"The scale is a number of digits after the point. A number with fewer digits stays as it is."
 
 	| digits |
-	digits := scale ifNil: [ 0 ] ifNotNil: [ scale truncated ].
+	digits := scale ifNil: [ 0 ] ifNotNil: [ self integerIn: scale ].
 	(digits between: -6111 and: 6176) ifFalse: [ self refuse: 'The scale is less than -6111 or more than 6176' ].
 	^ aNumber exponent >= digits negated
 		  ifTrue: [ aNumber ]
@@ -1084,7 +1119,7 @@ FEELLibrary >> string: aString contains: match [
 FEELLibrary >> string: aString endsWith: match [
 
 	<feel: 'ends with' with: 'string: string, match: string' answers: 'boolean'>
-	^ match isEmpty or: [ aString endsWith: match ]
+	^ match isEmpty or: [ aString endsWith: (run read: match) ]
 ]
 
 { #category : 'string functions' }
@@ -1098,14 +1133,15 @@ FEELLibrary >> string: aString matches: pattern flags: flags [
 FEELLibrary >> string: aString startsWith: match [
 
 	<feel: 'starts with' with: 'string: string, match: string' answers: 'boolean'>
-	^ match isEmpty or: [ aString beginsWith: match ]
+	^ match isEmpty or: [ aString beginsWith: (run read: match) ]
 ]
 
 { #category : 'conversion functions' }
 FEELLibrary >> stringFrom: aValue [
+	"The types count the text while they write it."
 
 	<feel: 'string' with: 'from: any' answers: 'string'>
-	^ aValue ifNotNil: [ run written: (FEELType textOf: aValue) ]
+	^ aValue ifNotNil: [ FEELType textOf: aValue ]
 ]
 
 { #category : 'string functions' }
@@ -1121,9 +1157,7 @@ FEELLibrary >> substringOf: aString from: position length: length [
 	<feel: 'substring' with: 'string: string, start position: number, length: number?' answers: 'string'>
 	| start stop |
 	start := self indexOf: position in: aString.
-	stop := length ifNil: [ aString size ] ifNotNil: [
-			        length truncated < 1 ifTrue: [ self refuse: 'The length is less than 1' ].
-			        start + length truncated - 1 min: aString size ].
+	stop := length ifNil: [ aString size ] ifNotNil: [ start + (self lengthFrom: length) - 1 min: aString size ].
 	^ run written: (aString copyFrom: start to: stop)
 ]
 
@@ -1140,7 +1174,7 @@ FEELLibrary >> sum: numbers [
 FEELLibrary >> timeFrom: aString [
 
 	<feel: 'time' with: 'from: string' answers: 'time'>
-	^ (FEELTemporalReader on: aString) time
+	^ (self readerOn: aString) time
 ]
 
 { #category : 'conversion functions' }
@@ -1162,13 +1196,13 @@ FEELLibrary >> timeOfHour: hour minute: minute second: second offset: aDuration 
 
 	<feel: 'time' with: 'hour: number, minute: number, second: number, offset: duration!?' answers: 'time'>
 	| hours minutes nanoseconds |
-	hours := hour truncated.
-	minutes := minute truncated.
-	nanoseconds := (second * 1000000000) truncated.
+	hours := self integerIn: hour.
+	minutes := self integerIn: minute.
+	nanoseconds := self integerIn: second * 1000000000.
 	((hours between: 0 and: 23) and: [ (minutes between: 0 and: 59) and: [ nanoseconds between: 0 and: 59999999999 ] ]) ifFalse: [
 			self refuse: ('There is no time {1}:{2}:{3}' format: {
-						 hours.
-						 minutes.
+						 (FEELType textOf: hour).
+						 (FEELType textOf: minute).
 						 (FEELType textOf: second) }) ].
 	^ FEELTime nanoseconds: hours * 60 + minutes * 60000000000 + nanoseconds zone: (aDuration ifNotNil: [ self zoneFor: aDuration ])
 ]
@@ -1204,7 +1238,7 @@ FEELLibrary >> upperCase: aString [
 FEELLibrary >> valueIn: aContext at: aKey [
 
 	<feel: 'get value' with: 'm: context, key: string' answers: 'any'>
-	^ aContext at: aKey ifAbsent: [ nil ]
+	^ aContext at: (run read: aKey) ifAbsent: [ nil ]
 ]
 
 { #category : 'context functions' }
@@ -1213,7 +1247,7 @@ FEELLibrary >> valueIn: aContext path: someKeys [
 	<feel: 'get value' with: 'm: context, keys: strings' answers: 'any'>
 	^ (self refuseNullIn: (self refuseEmpty: someKeys))
 		  inject: aContext
-		  into: [ :value :each | (FEELType context includes: value) ifTrue: [ value at: each ifAbsent: [ nil ] ] ]
+		  into: [ :value :each | (FEELType context includes: value) ifTrue: [ value at: (run read: each) ifAbsent: [ nil ] ] ]
 ]
 
 { #category : 'date functions' }

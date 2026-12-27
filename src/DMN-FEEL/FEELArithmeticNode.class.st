@@ -42,9 +42,11 @@ FEELArithmeticNode >> isConstant [
 
 { #category : 'accessing' }
 FEELArithmeticNode >> staticType [
-	"The difference of two dates has another type than the dates, so only simple cases are known."
+	"The difference of two dates has another type than the dates, so only the types of the simple values are known. Ask each side once: a long sum is a deep tree."
 
-	^ left staticType = right staticType & left staticType isTemporal not
-		  ifTrue: [ left staticType ]
+	| type |
+	type := left staticType.
+	^ (type isLine and: [ type isTemporal not and: [ right staticType = type ] ])
+		  ifTrue: [ type ]
 		  ifFalse: [ FEELType any ]
 ]

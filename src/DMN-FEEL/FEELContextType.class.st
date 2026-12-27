@@ -59,6 +59,7 @@ FEELContextType >> conformsTo: aType [
 
 	(super conformsTo: aType) ifFalse: [ ^ false ].
 	aType isAny ifTrue: [ ^ true ].
+	FEELRun countSteps: members size.
 	aType structure members keysAndValuesDo: [ :name :type |
 			(members includesKey: name) ifFalse: [ ^ false ].
 			((members at: name) conformsTo: type) ifFalse: [ ^ false ] ].
@@ -70,6 +71,7 @@ FEELContextType >> convertMembersOf: aContext in: aFEELRun [
 
 	| converted |
 	members isEmpty ifTrue: [ ^ aContext ].
+	FEELRun countSteps: aContext size + members size.
 	converted := aContext copy.
 	members keysAndValuesDo: [ :name :type |
 			| member |
@@ -91,6 +93,7 @@ FEELContextType >> hash [
 FEELContextType >> includes: aValue [
 
 	(self accepts: aValue) ifFalse: [ ^ false ].
+	FEELRun countSteps: members size.
 	members keysAndValuesDo: [ :name :type |
 			| member |
 			member := aValue at: name ifAbsent: [ ^ false ].
@@ -102,6 +105,7 @@ FEELContextType >> includes: aValue [
 FEELContextType >> is: aValue equalTo: another [
 
 	aValue size = another size ifFalse: [ ^ false ].
+	FEELRun countSteps: aValue size.
 	aValue keysAndValuesDo: [ :name :value |
 			| other |
 			other := another at: name ifAbsent: [ ^ false ].
@@ -146,6 +150,7 @@ FEELContextType >> name [
 { #category : 'printing' }
 FEELContextType >> print: aValue on: aStream [
 
+	FEELRun countSteps: aValue size.
 	aStream nextPut: ${.
 	aValue associations
 		do: [ :each |

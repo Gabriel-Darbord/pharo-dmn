@@ -26,13 +26,13 @@ FEELPathNode >> evaluateIn: aFEELScope [
 
 	| value |
 	value := target valueIn: aFEELScope.
-	^ value feelType isList
-		  ifTrue: [ value collect: [ :each | self memberOf: each ifAbsent: [ nil ] ] ]
-		  ifFalse: [
-				  self memberOf: value ifAbsent: [
-						  FEELFailure signal: ('{1} has no member {2}' format: {
-									   (FEELType shortTextOf: value).
-									   name }) ] ]
+	value feelType isList ifTrue: [
+			aFEELScope run steps: value size.
+			^ value collect: [ :each | self memberOf: each ifAbsent: [ nil ] ] ].
+	^ self memberOf: value ifAbsent: [
+			  FEELFailure signal: ('{1} has no member {2}' format: {
+						   (FEELType shortTextOf: value).
+						   name }) ]
 ]
 
 { #category : 'private' }

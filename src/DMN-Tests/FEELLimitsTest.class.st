@@ -40,10 +40,31 @@ FEELLimitsTest >> testAGrowingStringIsStopped [
 ]
 
 { #category : 'tests' }
+FEELLimitsTest >> testALargeListIsStoppedBeforeItIsMade [
+
+	self assertStopped: '{a: for i in 1..10000 return i, b: for i in 1..10000 return a, r: count(flatten(b))}.r'
+]
+
+{ #category : 'tests' }
 FEELLimitsTest >> testALargePowerIsNoWork [
 
 	self assert: (FEEL evaluate: '9 ** 999999999999') equals: nil.
 	self assert: (FEEL evaluate: '10 ** 6000 > 1')
+]
+
+{ #category : 'tests' }
+FEELLimitsTest >> testAListThatSharesItsPartsIsStopped [
+	"Each entry holds the one before it twice, so that a short text makes a list of a million million numbers."
+
+	| entries |
+	entries := ', ' join: ((1 to: 40) collect: [ :each |
+				            'x{1}: [x{2}, x{2}]' format: {
+						            each.
+						            (each - 1) } ]).
+	#( 'flatten(x40)' 'flatten(x40)[1]' 'string(x40)' 'x40 = [x39, x39]' 'distinct values([x40, x40])' 'list contains([x40], [x39, x39])'
+	   'index of([x40], [x39, x39])' 'x40 in ([x39, x39])' '{a: x40} = {a: [x39, x39]}' 'string({a: x40})' ) do: [ :each |
+		self assertStopped: '{x0: [1, 2], ' , entries , ', r: ' , each , '}.r' ].
+	self assert: '{x0: [1, 2], ' , entries , ', r: count(reverse(x40))}.r' gives: 2
 ]
 
 { #category : 'tests' }
@@ -52,6 +73,16 @@ FEELLimitsTest >> testALongLoopIsStopped [
 	self assertStopped: 'count(for i in 1..1000000000 return i)'.
 	self assertStopped: 'some i in 1..1000000000 satisfies i < 0'.
 	self assertStopped: 'count(for i in 1..1000, j in 1..1000 return i)'
+]
+
+{ #category : 'tests' }
+FEELLimitsTest >> testALongTextIsReadInAShortTime [
+	"The type of each part is found once."
+
+	#( '$ + 1' '(if true then $ else 1)' '{a: $}.a' ) do: [ :form |
+			| text |
+			text := (1 to: 60) inject: '1' into: [ :inner :each | form copyReplaceAll: '$' with: inner ].
+			self deny: (FEEL evaluate: '{r: ' , text , '}.r') isNil ]
 ]
 
 { #category : 'tests' }

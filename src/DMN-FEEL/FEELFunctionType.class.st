@@ -44,6 +44,7 @@ FEELFunctionType >> conformsTo: aType [
 	(other isAny or: [ other parameterTypes isNil ]) ifTrue: [ ^ true ].
 	parameterTypes ifNil: [ ^ false ].
 	parameterTypes size = other parameterTypes size ifFalse: [ ^ false ].
+	FEELRun countSteps: parameterTypes size + 1.
 	parameterTypes with: other parameterTypes do: [ :mine :theirs | (theirs conformsTo: mine) ifFalse: [ ^ false ] ].
 	^ resultType isAny or: [ resultType conformsTo: other resultType ]
 ]

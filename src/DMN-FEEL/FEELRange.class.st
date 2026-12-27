@@ -81,23 +81,22 @@ FEELRange >> endIncluded [
 { #category : 'printing' }
 FEELRange >> feelPrintOn: aStream [
 
+	| value |
+	FEELRun countSteps: 1.
 	operator ifNotNil: [
-			^ aStream
-				  nextPut: $(;
-				  nextPutAll: operator;
-				  space;
-				  nextPutAll: (FEELType expressionOf: (start ifNil: [ end ]));
-				  nextPut: $) ].
-	aStream
-		nextPut: (startIncluded
-				 ifTrue: [ $[ ]
-				 ifFalse: [ $( ]);
-		nextPutAll: (FEELType expressionOf: start);
-		nextPutAll: '..';
-		nextPutAll: (FEELType expressionOf: end);
-		nextPut: (endIncluded
-				 ifTrue: [ $] ]
-				 ifFalse: [ $) ])
+			value := start ifNil: [ end ].
+			aStream << $( << operator << $ .
+			value feelType store: value on: aStream.
+			^ aStream nextPut: $) ].
+	aStream nextPut: (startIncluded
+			 ifTrue: [ $[ ]
+			 ifFalse: [ $( ]).
+	start feelType store: start on: aStream.
+	aStream nextPutAll: '..'.
+	end feelType store: end on: aStream.
+	aStream nextPut: (endIncluded
+			 ifTrue: [ $] ]
+			 ifFalse: [ $) ])
 ]
 
 { #category : 'accessing' }
