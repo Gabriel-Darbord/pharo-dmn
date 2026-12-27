@@ -1,4 +1,12 @@
-# The reasons of the second engine`DMNJudgeTest` gives the same random expressions of FEEL to this library and to [Apache KIE](https://kie.apache.org) 10.2.0, and compares the values. [Tests and differences](conformance.md#a-second-engine) says how.Each difference must have one of the reasons below. A reason names the part of the [standard](https://www.omg.org/spec/DMN/1.5/) that decides, in version 1.5. Where a reason speaks of "the other engine", this is Apache KIE.This list is the text of the methods of `DMNJudgeReason`, and a test compares both.- 10.3.1.2: operators group from the left, so that x in (1, 2) = y compares the answer of in with y, and in binds more than and and or. The other engine takes all that follows as the list of in.
+# The reasons of the second engine
+
+`DMNJudgeTest` gives the same random expressions of FEEL to this library and to [Apache KIE](https://kie.apache.org) 10.2.0, and compares the values. [Tests and differences](conformance.md#a-second-engine) says how.
+
+Each difference must have one of the reasons below. A reason names the part of the [standard](https://www.omg.org/spec/DMN/1.5/) that decides, in version 1.5. Where a reason speaks of "the other engine", this is Apache KIE.
+
+This list is the text of the methods of `DMNJudgeReason`, and a test compares both.
+
+- 10.3.1.2: operators group from the left, so that x in (1, 2) = y compares the answer of in with y, and in binds more than and and or. The other engine takes all that follows as the list of in.
 - 10.3.2.11.1: a name inside of a context or a loop is found there. The other engine loses it after a loop over an empty list.
 - 10.3.2.16: an expression gives a value or null. The other engine ends with an error of Java.
 - 10.3.2.3.4 and Table 54: times are compared by their distance from midnight in UTC, so that 12:00:00+02:00 is before 11:44:00Z. The other engine says that it is not.

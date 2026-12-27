@@ -60,6 +60,23 @@ DMNJudgeDifference >> hasEmptyLoop [
 ]
 
 { #category : 'testing' }
+DMNJudgeDifference >> hasEntriesInOtherOrder [
+	"Say whether the entries of a context are in my value, or one of them is, and in the value of the other engine too, but in another place."
+
+	| texts |
+	(mine = 'null' or: [ self hasSameTextWithoutLayout ]) ifTrue: [ ^ false ].
+	self hasSameTextWithoutOrder ifTrue: [ ^ expression includes: ${ ].
+	self node allNodesDo: [ :each |
+			((each isKindOf: FEELInvocationNode) and: [ each function text = 'get entries' ]) ifTrue: [
+					texts := (self valueOf: each) ifNil: [ #(  ) ] ifNotNil: [ :entries | entries collect: [ :entry | self textsOf: entry ] ].
+					(texts size > 1 and: [
+							 {
+								 mine.
+								 other } allSatisfy: [ :text | texts anySatisfy: [ :some | some includes: text ] ] ]) ifTrue: [ ^ true ] ] ].
+	^ false
+]
+
+{ #category : 'testing' }
 DMNJudgeDifference >> hasFilterThat: aBlock [
 	"Say whether the block answers true for the node of a filter."
 
@@ -209,6 +226,13 @@ DMNJudgeDifference >> isReal [
 ]
 
 { #category : 'testing' }
+DMNJudgeDifference >> isRight [
+	"Say whether my value is the one that the standard gives, computed in another way. A reason only says why the other engine may differ, so without this a fault of this project would find a reason too."
+
+	^ (DMNJudgeStandard new textOf: expression) = mine
+]
+
+{ #category : 'testing' }
 DMNJudgeDifference >> isSameWithNullFor: someTexts [
 	"Say whether the other engine has one of the texts, such as false, where this one has null."
 
@@ -286,11 +310,13 @@ DMNJudgeDifference >> parts [
 
 { #category : 'private' }
 DMNJudgeDifference >> plain: aString [
-	"Leave out spaces, quotes and the zeros at the end of numbers."
+	"Leave out what only the layout of string() adds: spaces beside brackets and before a colon, the quotes in a list and the zeros at the end of numbers."
 
-	^ ((aString copyReplaceAll: '..' with: '#') reject: [ :each | ' "\' includes: each ])
-		  copyWithRegex: self numberPattern
-		  matchesTranslatedUsing: [ :each | FEELType textOf: (Decimal fromString: each) ]
+	| text |
+	text := (aString copyReplaceAll: ' .. ' with: '..') copyReplaceAll: '..' with: '#'.
+	#( '( ' '(' ' )' ')' '[ ' '[' ' ]' ']' '{ ' '{' ' }' '}' ' : ' ': ' '\"' '' ) pairsDo: [ :old :new |
+		text := text copyReplaceAll: old with: new ].
+	^ text copyWithRegex: self numberPattern matchesTranslatedUsing: [ :each | FEELType textOf: (Decimal fromString: each) ]
 ]
 
 { #category : 'printing' }
@@ -301,9 +327,9 @@ DMNJudgeDifference >> printOn: aStream [
 
 { #category : 'accessing' }
 DMNJudgeDifference >> reason [
-	"Answer the DMNJudgeReason that explains me, or nil. Nothing explains an expression that this project cannot read."
+	"Answer the DMNJudgeReason that explains me, or nil. Nothing explains an expression that this project cannot read, and nothing a value that the standard does not give."
 
-	mine = '!' ifTrue: [ ^ nil ].
+	(mine = '!' or: [ self isRight not ]) ifTrue: [ ^ nil ].
 	^ DMNJudgeReason all detect: [ :each | each explains: self ] ifNone: [ nil ]
 ]
 
@@ -327,6 +353,13 @@ DMNJudgeDifference >> setExpression: aString mine: aText other: anotherText [
 	expression := aString.
 	mine := aText.
 	other := anotherText
+]
+
+{ #category : 'private' }
+DMNJudgeDifference >> textsOf: anEntry [
+	"The texts of an entry, its key and its value."
+
+	^ { anEntry } , anEntry values collect: [ :each | String streamContents: [ :stream | each feelType judge: each on: stream ] ]
 ]
 
 { #category : 'private' }

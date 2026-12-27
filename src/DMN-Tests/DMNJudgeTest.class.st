@@ -14,6 +14,14 @@ Class {
 	#tag : 'Judge'
 }
 
+{ #category : 'private' }
+DMNJudgeTest >> reasonFor: anExpression mine: aText other: anotherText [
+
+	^ (DMNJudgeDifference new
+		   setExpression: anExpression mine: aText other: anotherText;
+		   yourself) reason
+]
+
 { #category : 'tests' }
 DMNJudgeTest >> testAMissingValueIsAnError [
 
@@ -25,6 +33,28 @@ DMNJudgeTest >> testAMissingValueIsAnError [
 		raise: Error
 		whoseDescriptionIncludes: 'values for'
 		description: 'It says how many'
+]
+
+{ #category : 'tests' }
+DMNJudgeTest >> testARightValueHasItsReason [
+
+	#( 'max([true])' 'null' 'true' #leastWithoutOrder '{a: decimal(10, 2), b: string(a)}' '{"a": 10, "b": "10"}'
+	   '{"a": 10, "b": "10.00"}' #textOfNumbersAndLists 'get entries({y: 1, a: 2}).key' '["y", "a"]' '["a", "y"]' #orderOfEntries
+	   'sort([1, null], function(x, y) x < y)' 'null' '[null, 1]' #sortWithoutAnswer 'duration("PT1S") * 0.5'
+	   'seconds 0.5' 'seconds 0' #fractionOfSecond ) groupsOf: 4 atATimeDo: [ :expression :mine :other :selector |
+		self assert: (self reasonFor: expression mine: mine other: other) selector equals: selector ]
+]
+
+{ #category : 'tests' }
+DMNJudgeTest >> testAWrongValueHasNoReason [
+	"The other engine is right in these, and differs in the same way where this project is right."
+
+	#( 'max(1, 2)' 'null' '2' 'min([true])' 'false' 'true' 'sort([2, 1], function(x, y) x < y)' 'null' '[1, 2]' 'get entries({a: 1})'
+	   '[]' '[{"key": "a", "value": 1}]' 'meets([1..2], [2..3])' 'null' 'true' '(some x in [1, 2] satisfies x > 1)'
+	   'null' 'true' '1 in (1, null)' 'null' 'true' 'string([1, 2])' '"[12]"' '"[ 1, 2 ]"' 'duration("PT1S") * 0.5'
+	   'seconds 0.25' 'seconds 0' '[1, 2][item > 1]' '[]' 'null' )
+		groupsOf: 3
+		atATimeDo: [ :expression :mine :other | self assert: (self reasonFor: expression mine: mine other: other) equals: nil ]
 ]
 
 { #category : 'tests' }
@@ -72,4 +102,23 @@ DMNJudgeTest >> testRandomExpressions [
 	judge makeExpressions: 5000 seed: 20240110.
 	judge runOther: command.
 	self assertEmpty: judge unexplained
+]
+
+{ #category : 'tests' }
+DMNJudgeTest >> testTheStandardComputedAgain [
+	"Without the other engine, a DMNJudgeStandard still knows what is right for most expressions."
+
+	| judge known |
+	judge := DMNJudge new.
+	judge makeExpressions: 5000 seed: 20240110.
+	known := 0.
+	judge expressions with: judge mine do: [ :expression :value |
+			(DMNJudgeStandard new textOf: expression) ifNotNil: [ :text |
+					known := known + 1.
+					self assert: text = value description: [
+							'{1} gives {2}, and must give {3}' format: {
+									expression.
+									value.
+									text } ] ] ].
+	self assert: known * 2 > judge expressions size
 ]

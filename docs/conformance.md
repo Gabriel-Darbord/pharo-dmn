@@ -49,9 +49,11 @@ comparison casesThatMostFail
 
 Each difference has a reason in the text of the standard. A difference without one makes the test fail. [The reasons](second-engine.md) lists them.
 
+A reason alone is not enough, because it could hide a fault of this library. `DMNJudgeStandard` computes the value a second time from the tables of the standard, without the operators and functions of the library. Only when it finds the same value may a reason explain the difference. It knows more than half of the expressions, and is checked on them without Java too.
+
 ## Faults in tables
 
-1,000 random tables are analysed. Then every combination of a small set of values is tried on each. The [faults](faults.md) must be the same: none missing, and none too much.
+1,000 random tables are analysed, with numbers, strings, dates, times and other kinds of values. Then every combination of a small set of values is tried on each. The [faults](faults.md) must be the same: none missing, and none too much.
 
 ## Damaged texts
 
@@ -64,6 +66,8 @@ Tests can be too kind. `DMNPlantedFaultTest` puts a fault into the library for a
 - a hit policy that takes the wrong rule;
 - an open end of a range that is read as closed;
 - a name with a space that is cut in two.
+
+The comparison with the second engine must find faults too. Each function of FEEL in turn gives `null`, and some give an empty list. As soon as this changes a value, a difference without a reason must appear. The random expressions never call a few functions, such as `now` and `exp`. The official tests are there for those.
 
 ## Run the tests
 

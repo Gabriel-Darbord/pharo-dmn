@@ -40,6 +40,19 @@ DMNJudge >> differences [
 ]
 
 { #category : 'running' }
+DMNJudge >> evaluate [
+	"Take the values of this library as it is now."
+
+	mine := expressions collect: [ :each | self valueOf: each ]
+]
+
+{ #category : 'accessing' }
+DMNJudge >> expressions [
+
+	^ expressions
+]
+
+{ #category : 'running' }
 DMNJudge >> makeExpressions: anInteger seed: anotherInteger [
 	"Judge the expressions, and each expression inside of them that needs no variable."
 
@@ -48,7 +61,7 @@ DMNJudge >> makeExpressions: anInteger seed: anotherInteger [
 	anInteger timesRepeat: [ maker next ].
 	parts := maker parts.
 	expressions := parts keys asArray.
-	mine := expressions collect: [ :each | self valueOf: each ]
+	self evaluate
 ]
 
 { #category : 'accessing' }

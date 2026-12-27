@@ -1,5 +1,7 @@
 "
 I test the tests: I plant a fault in a method of the library, and the cases of the official kit must find it. The method is itself again at the end.
+
+I plant faults for the comparison with the other engine too: no DMNJudgeReason may explain what a fault changes.
 "
 Class {
 	#name : 'DMNPlantedFaultTest',
@@ -28,22 +30,83 @@ DMNPlantedFaultTest >> defaultTimeLimit [
 ]
 
 { #category : 'running' }
-DMNPlantedFaultTest >> do: aBlock with: aText insteadOf: anotherText in: aMethod [
-	"Run the block while the method has the wrong text. Only the dictionary of the class changes, so no tool sees the change."
+DMNPlantedFaultTest >> do: aBlock while: aMethod is: aString [
+	"Run the block while the method has another source. Only the dictionary of the class changes, so no tool sees the change."
 
-	| class wrong |
+	| class |
 	class := aMethod methodClass.
-	self assert: (aMethod sourceCode includesSubstring: anotherText).
-	wrong := class compiler compile: (aMethod sourceCode copyReplaceAll: anotherText with: aText).
 	[
-		class addSelectorSilently: aMethod selector withMethod: wrong.
+		class addSelectorSilently: aMethod selector withMethod: (class compiler compile: aString).
 		aBlock value ] ensure: [ class addSelectorSilently: aMethod selector withMethod: aMethod ]
+]
+
+{ #category : 'running' }
+DMNPlantedFaultTest >> do: aBlock with: aText insteadOf: anotherText in: aMethod [
+	"Run the block while the method has the wrong text."
+
+	self assert: (aMethod sourceCode includesSubstring: anotherText).
+	self do: aBlock while: aMethod is: (aMethod sourceCode copyReplaceAll: anotherText with: aText)
 ]
 
 { #category : 'running' }
 DMNPlantedFaultTest >> failedCases [
 
 	^ DMNKit new cases reject: [ :each | each problem isNil or: [ each exception isNotNil ] ]
+]
+
+{ #category : 'running' }
+DMNPlantedFaultTest >> judge [
+	"The other engine is Apache KIE when the environment variable DMN_JUDGE names its script. Without it, this library without a fault stands for the other engine."
+
+	| judge |
+	judge := DMNJudge new.
+	judge makeExpressions: 1000 seed: 20240110.
+	OSEnvironment current
+		at: 'DMN_JUDGE'
+		ifPresent: [ :command | judge runOther: command ]
+		ifAbsent: [ judge readOthers: judge mine ].
+	^ judge
+]
+
+{ #category : 'tests' }
+DMNPlantedFaultTest >> testAFunctionThatGivesAnEmptyList [
+
+	| judge |
+	judge := self judge.
+	{
+		(FEELLibrary >> #entriesOf:).
+		(FEELLibrary >> #sort:by:).
+		(FEELLibrary >> #distinct:) } do: [ :method |
+			self
+				do: [
+						judge evaluate.
+						self denyEmpty: judge unexplained ]
+				while: method
+				is: method sourceCode lines first , ' ^ #(  )' ]
+]
+
+{ #category : 'tests' }
+DMNPlantedFaultTest >> testAFunctionThatGivesNull [
+	"The random expressions show it, and no reason explains it. The few functions that they never call are for the official cases."
+
+	| judge right missed |
+	judge := self judge.
+	right := judge mine.
+	self assertEmpty: judge unexplained.
+	missed := OrderedCollection new.
+	(FEELLibrary methods select: [ :each | each pragmas anySatisfy: [ :pragma | pragma selector beginsWith: 'feel:' ] ]) , {
+		(FEELQuantifiedNode >> #evaluateIn:).
+		(FEELMembershipNode >> #evaluateIn:).
+		(FEELFilterNode >> #evaluateIn:) } do: [ :method |
+			self
+				do: [
+						judge evaluate.
+						judge mine = right
+							ifTrue: [ missed add: method selector ]
+							ifFalse: [ self assert: judge unexplained isNotEmpty description: method selector ] ]
+				while: method
+				is: method sourceCode lines first , ' FEELFailure signal: ''A planted fault''' ].
+	self assert: missed size < 20 description: [ missed asArray printString ]
 ]
 
 { #category : 'tests' }

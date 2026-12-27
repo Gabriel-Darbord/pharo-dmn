@@ -140,6 +140,13 @@ DMNDocumentationTest >> testExamples [
 ]
 
 { #category : 'tests' }
+DMNDocumentationTest >> testLinesEndAlike [
+	"A page with several kinds of line ends is one long line for git."
+
+	self pages do: [ :page | self deny: (page contents includes: Character cr) description: page basename ]
+]
+
+{ #category : 'tests' }
 DMNDocumentationTest >> testLinks [
 	"Every link to a file of the repository leads to one."
 

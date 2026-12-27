@@ -5,6 +5,8 @@ I tell why this project and the other engine give different values for one kind 
 
 Each method in the protocol 'reasons' of my class side makes one of us. It holds the reason as a text, and a block that says whether a DMNJudgeDifference is of this kind. A difference that no reason fits may be a fault of this project.
 
+A difference asks me only when a DMNJudgeStandard finds the value of this project right. So I say why the other engine is wrong, and I cannot hide a fault here.
+
 Instance Variables
 	selector: the method that made me, which names me
 	text: the reason, with the place in the standard
@@ -39,8 +41,7 @@ DMNJudgeReason class >> betweenThatDecides [
 	^ self
 		  text:
 		  'Table 55 and Table 50: x between a and b is x >= a and x <= b. It is false when one part is false, also when the other part is null.'
-		  test: [ :difference |
-			  difference mine = 'false' and: [ difference other = 'null' and: [ difference expression includesSubstring: ' between ' ] ] ]
+		  test: [ :difference | difference mine = 'false' and: [ difference other = 'null' and: [ difference isA: FEELBetweenNode ] ] ]
 ]
 
 { #category : 'reasons' }
@@ -181,7 +182,8 @@ DMNJudgeReason class >> filterOfNull [
 	^ self
 		  text:
 		  'Table 68 has a filter for a list and for a value that is not null. The other engine takes the list [null] instead of null.'
-		  test: [ :difference | (difference expression includes: $[) and: [ difference isSameWithNullFor: #( '[null]' '[]' ) ] ]
+		  test: [ :difference |
+			  (difference isFilter and: [ difference partValues first isNil ]) and: [ difference isSameWithNullFor: #( '[null]' '[]' ) ] ]
 ]
 
 { #category : 'reasons' }
@@ -325,7 +327,7 @@ DMNJudgeReason class >> membershipWithoutAnswer [
 		  text:
 		  'Table 55 and Table 50: x in (a, b) is x in a or x in b, and x between a and b is x >= a and x <= b. A comparison with null, or of two types, gives null, and so do the or and the and when no other part decides.'
 		  test: [ :difference |
-				  (difference expression matchesRegex: '.* (in|between) .*') and: [
+				  (difference isMembership or: [ difference isA: FEELBetweenNode ]) and: [
 					  (difference isSameWithNullFor: #( 'false' )) or: [ difference mine = 'null' and: [ difference hasNullPart ] ] ] ]
 ]
 
@@ -351,9 +353,7 @@ DMNJudgeReason class >> orderOfEntries [
 
 	^ self
 		  text: '10.3.2.6: the entries of a context are only partially ordered. This project keeps the order of the text.'
-		  test: [ :difference |
-				  (difference expression includesSubstring: 'get entries(') or: [
-					  (difference expression includes: ${) and: [ difference hasSameTextWithoutOrder ] ] ]
+		  test: [ :difference | difference hasEntriesInOtherOrder ]
 ]
 
 { #category : 'reasons' }
@@ -456,7 +456,7 @@ DMNJudgeReason class >> textOfNumbersAndLists [
 	^ self
 		  text:
 		  'Table 72: the standard does not say how string() writes a value. The test kit has no space after the bracket of a list, and quotes around a string in a list. Zeros at the end do not change a number (10.3.2.3.1).'
-		  test: [ :difference | difference hasSameTextWithoutLayout ]
+		  test: [ :difference | (difference expression includesSubstring: 'string(') and: [ difference hasSameTextWithoutLayout ] ]
 ]
 
 { #category : 'reasons' }
