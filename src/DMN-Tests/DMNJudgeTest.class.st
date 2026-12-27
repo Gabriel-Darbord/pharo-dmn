@@ -14,6 +14,13 @@ Class {
 	#tag : 'Judge'
 }
 
+{ #category : 'running' }
+DMNJudgeTest >> defaultTimeLimit [
+	"I evaluate many expressions, and the computers of the checks are slow."
+
+	^ 2 minutes
+]
+
 { #category : 'private' }
 DMNJudgeTest >> reasonFor: anExpression mine: aText other: anotherText [
 

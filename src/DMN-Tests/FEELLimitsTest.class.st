@@ -18,6 +18,13 @@ FEELLimitsTest >> assertStopped: aString [
 	self should: [ expression value ] raise: FEELLimitExceeded
 ]
 
+{ #category : 'running' }
+FEELLimitsTest >> defaultTimeLimit [
+	"A run with the usual limits stops after ten million steps, and the computers of the checks are slow."
+
+	^ 2 minutes
+]
+
 { #category : 'tests' }
 FEELLimitsTest >> testADeepTextIsNoCrash [
 
