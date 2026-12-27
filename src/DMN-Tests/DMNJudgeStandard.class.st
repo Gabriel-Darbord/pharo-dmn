@@ -21,6 +21,7 @@ DMNJudgeStandard class >> functions [
 		  ('concatenate' -> #concatenate:).
 		  ('date and time' -> #dateAndTime:).
 		  ('distinct values' -> #distinctValues:).
+		  ('duration' -> #duration:).
 		  ('get entries' -> #entries:).
 		  ('index of' -> #indexOf:).
 		  ('is' -> #sameness:).
@@ -273,6 +274,18 @@ DMNJudgeStandard >> does: aValue pass: aTest in: aFEELScope [
 		  ifFalse: [ self is: aValue in: value ]
 ]
 
+{ #category : 'functions' }
+DMNJudgeStandard >> duration: someValues [
+	"Table 72: duration reads what string writes. I know no other texts."
+
+	| value |
+	(someValues size = 1 and: [ someValues first isString ]) ifFalse: [ ^ self unknown ].
+	value := FEEL evaluate: 'duration(text)' with: { ('text' -> someValues first) }.
+	((FEELType daysDuration includes: value) and: [ (self textOfDuration: value amount) = someValues first ]) ifFalse: [
+		^ self unknown ].
+	^ value
+]
+
 { #category : 'operations' }
 DMNJudgeStandard >> duration: aDuration do: anOperator with: aFraction [
 	"The numbers have 34 digits, and a nanosecond or a month is the smallest part."
@@ -469,13 +482,12 @@ DMNJudgeStandard >> isList: aValue [
 
 { #category : 'comparing' }
 DMNJudgeStandard >> keyOf: aValue beside: another [
-	"Table 54: a number for each value that has an order, or nil. The seconds have no fraction, as in the test kit. Without an offset on one side, only the clocks are compared."
+	"Table 54: a number for each value that has an order, or nil. The seconds of a clock have no fraction, as in the test kit, and a duration is taken as it is. Without an offset on one side, only the clocks are compared."
 
 	| type hasClock offset |
 	type := aValue feelType.
 	type = FEELType date ifTrue: [ ^ aValue daysSinceEpoch ].
-	type = FEELType monthsDuration ifTrue: [ ^ aValue amount ].
-	type = FEELType daysDuration ifTrue: [ ^ aValue amount // (10 raisedTo: 9) ].
+	type isDuration ifTrue: [ ^ aValue amount ].
 	hasClock := aValue isNotNil and: [ another isNotNil and: [ aValue zone isNil ~= another zone isNil ] ].
 	offset := hasClock
 		          ifTrue: [ 0 ]
@@ -574,6 +586,7 @@ DMNJudgeStandard >> member: aName of: aValue [
 	(FEELType monthsDuration includes: aValue) ifTrue: [
 			aName = 'years' ifTrue: [ ^ (aValue amount quo: 12) asDecimal ].
 			aName = 'months' ifTrue: [ ^ (aValue amount rem: 12) asDecimal ] ].
+	(FEELType daysDuration includes: aValue) ifTrue: [ ^ self part: aName ofSeconds: (aValue amount quo: (10 raisedTo: 9)) ].
 	(FEELType range includes: aValue) ifTrue: [
 			aName = 'start' ifTrue: [ ^ aValue start ].
 			aName = 'end' ifTrue: [ ^ aValue end ].
@@ -673,6 +686,17 @@ DMNJudgeStandard >> openRange: aNode in: aFEELScope [
 	value := self valueOf: aNode operand in: aFEELScope.
 	((#( '=' '!=' ) includes: aNode operator) or: [ (self less: value than: value) isNotNil ]) ifFalse: [ ^ nil ].
 	^ FEELRange comparison: aNode operator with: value
+]
+
+{ #category : 'operations' }
+DMNJudgeStandard >> part: aName ofSeconds: anInteger [
+	"Table 64: the parts of a duration of days and time."
+
+	aName = 'days' ifTrue: [ ^ (anInteger quo: 86400) asDecimal ].
+	aName = 'hours' ifTrue: [ ^ ((anInteger quo: 3600) rem: 24) asDecimal ].
+	aName = 'minutes' ifTrue: [ ^ ((anInteger quo: 60) rem: 60) asDecimal ].
+	aName = 'seconds' ifTrue: [ ^ (anInteger rem: 60) asDecimal ].
+	^ self unknown
 ]
 
 { #category : 'operations' }
@@ -810,6 +834,7 @@ DMNJudgeStandard >> textInside: aValue [
 	(self isList: aValue) ifTrue: [ ^ '[' , (', ' join: (aValue collect: [ :each | self textInside: each ])) , ']' ].
 	(FEELType context accepts: aValue) ifTrue: [
 		^ '{' , (', ' join: (aValue associations collect: [ :each | each key , ': ' , (self textInside: each value) ])) , '}' ].
+	(FEELType daysDuration includes: aValue) ifTrue: [ ^ self textOfDuration: aValue amount ].
 	^ FEELType textOf: aValue
 ]
 
@@ -822,6 +847,33 @@ DMNJudgeStandard >> textOf: aString [
 		         on: NotFound
 		         do: [ ^ nil ].
 	^ String streamContents: [ :stream | value feelType judge: value on: stream ]
+]
+
+{ #category : 'functions' }
+DMNJudgeStandard >> textOfDuration: anInteger [
+	"The text of a number of nanoseconds, as XML Schema writes a duration of days and time."
+
+	| seconds fraction parts |
+	anInteger < 0 ifTrue: [ ^ '-' , (self textOfDuration: anInteger negated) ].
+	anInteger = 0 ifTrue: [ ^ 'PT0S' ].
+	seconds := anInteger // (10 raisedTo: 9).
+	fraction := anInteger \\ (10 raisedTo: 9) printPaddedWith: $0 to: 9.
+	parts := {
+		         (seconds // 86400 -> 'D').
+		         (seconds // 3600 \\ 24 -> 'H').
+		         (seconds // 60 \\ 60 -> 'M') }.
+	^ String streamContents: [ :stream |
+			  stream << $P.
+			  parts do: [ :each |
+					  each key > 0 ifTrue: [
+							  (each value ~= 'D' and: [ (stream contents includes: $T) not ]) ifTrue: [ stream << $T ].
+							  stream print: each key.
+							  stream << each value ] ].
+			  (anInteger \\ (60 * (10 raisedTo: 9))) isZero ifFalse: [
+					  (stream contents includes: $T) ifFalse: [ stream << $T ].
+					  stream print: seconds \\ 60.
+					  (anInteger \\ (10 raisedTo: 9)) isZero ifFalse: [ stream << $. << (fraction trimRight: [ :digit | digit = $0 ]) ].
+					  stream << $S ] ]
 ]
 
 { #category : 'functions' }

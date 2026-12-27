@@ -69,6 +69,20 @@ DMNPlantedFaultTest >> judge [
 ]
 
 { #category : 'tests' }
+DMNPlantedFaultTest >> testADurationCutToWholeSeconds [
+
+	| judge |
+	judge := self judge.
+	self
+		do: [
+				judge evaluate.
+				self denyEmpty: judge unexplained ]
+		with: 'aValue amount // 1000000000'
+		insteadOf: 'aValue amount'
+		in: FEELDurationType >> #rankOf:beside:
+]
+
+{ #category : 'tests' }
 DMNPlantedFaultTest >> testAFunctionThatGivesAnEmptyList [
 
 	| judge |

@@ -21,16 +21,14 @@ FEELTemporalType >> add: left with: right [
 
 { #category : 'operations' }
 FEELTemporalType >> is: aValue equalTo: another [
-	"The parts of a second do not count."
 
-	^ (self secondsOf: aValue beside: another) = (self secondsOf: another beside: aValue)
+	^ (self rankOf: aValue beside: another) = (self rankOf: another beside: aValue)
 ]
 
 { #category : 'operations' }
 FEELTemporalType >> is: aValue lessThan: another [
-	"The parts of a second do not count here either: of two values that are equal, none is the smaller one."
 
-	^ (self secondsOf: aValue beside: another) < (self secondsOf: another beside: aValue)
+	^ (self rankOf: aValue beside: another) < (self rankOf: another beside: aValue)
 ]
 
 { #category : 'testing' }
@@ -93,7 +91,8 @@ FEELTemporalType >> property: aName of: aValue ifAbsent: aBlock [
 ]
 
 { #category : 'private' }
-FEELTemporalType >> secondsOf: aValue beside: another [
+FEELTemporalType >> rankOf: aValue beside: another [
+	"Answer the number that stands for the value when it is compared. The parts of a second do not count in a date and a time: of two values that are equal, none is the smaller one."
 
 	^ (self magnitudeOf: aValue beside: another) // 1000000000
 ]

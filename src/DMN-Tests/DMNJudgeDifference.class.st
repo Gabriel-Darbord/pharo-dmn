@@ -314,7 +314,7 @@ DMNJudgeDifference >> plain: aString [
 
 	| text |
 	text := (aString copyReplaceAll: ' .. ' with: '..') copyReplaceAll: '..' with: '#'.
-	#( '( ' '(' ' )' ')' '[ ' '[' ' ]' ']' '{ ' '{' ' }' '}' ' : ' ': ' '\"' '' ) pairsDo: [ :old :new |
+	#( '( ' '(' ' )' ')' '[ ' '[' ' ]' ']' '{ ' '{' ' }' '}' ' : ' ': ' '\\\"' '' '\"' '' ) pairsDo: [ :old :new |
 		text := text copyReplaceAll: old with: new ].
 	^ text copyWithRegex: self numberPattern matchesTranslatedUsing: [ :each | FEELType textOf: (Decimal fromString: each) ]
 ]

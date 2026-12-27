@@ -270,6 +270,22 @@ DMNAnalysisTest >> testDefaultCoversTheRest [
 ]
 
 { #category : 'tests' }
+DMNAnalysisTest >> testDurationsOfAPartOfASecond [
+
+	| table |
+	table := self table: [ :new |
+			         new
+				         input: 'Delay' type: 'days and time duration';
+				         output: 'Result'.
+			         new
+				         rule: #( '> duration("PT0S")' ) gives: #( '"late"' );
+				         rule: #( '<= duration("PT0S")' ) gives: #( '"in time"' ) ].
+	self assert: table faults: #(  ) doubts: #(  ).
+	#( '@"PT0.9S"' 'late' '@"PT0S"' 'in time' '@"-PT0.5S"' 'in time' ) pairsDo: [ :delay :result |
+		self assert: (table runWith: { ('Delay' -> (FEEL evaluate: delay)) }) value equals: result ]
+]
+
+{ #category : 'tests' }
 DMNAnalysisTest >> testGap [
 
 	| table fault |

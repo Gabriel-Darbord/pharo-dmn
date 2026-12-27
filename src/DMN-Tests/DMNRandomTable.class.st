@@ -48,6 +48,7 @@ DMNRandomTable >> allowedValuesFor: aSymbol [
 	aSymbol = #date ifTrue: [ ^ '>= @"2024-01-01"' ].
 	aSymbol = #time ifTrue: [ ^ self oneOf: #( '>= @"12:00:00"' '@"00:00:00", @"23:59:59"' ) ].
 	aSymbol = #timeInZone ifTrue: [ ^ '<= @"23:59:59Z"' ].
+	aSymbol = #duration ifTrue: [ ^ '>= @"PT0S"' ].
 	aSymbol = #dateAndTime ifTrue: [ ^ '> @"2024-03-31T00:30:00Z"' ].
 	^ self oneOf: #( '[1..4]' '> 2' '1, 2, 3' )
 ]
@@ -77,6 +78,7 @@ DMNRandomTable >> constantsFor: aSymbol [
 	aSymbol = #date ifTrue: [ ^ #( 'date("2024-01-01")' '@"2024-01-02"' '@"2024-01-05"' ) ].
 	aSymbol = #time ifTrue: [ ^ #( '@"00:00:00"' 'time("12:00:00")' '@"12:00:01"' '@"23:59:59"' ) ].
 	aSymbol = #timeInZone ifTrue: [ ^ #( '@"00:00:00Z"' '@"12:00:00Z"' '@"23:59:59Z"' ) ].
+	aSymbol = #duration ifTrue: [ ^ #( '@"PT0S"' '@"PT0.5S"' 'duration("PT1S")' '@"P1D"' ) ].
 	aSymbol = #dateAndTime ifTrue: [
 		^ #( '@"2024-03-31T00:30:00Z"' '@"2024-03-31T03:30:00@Europe/Paris"' '@"2024-03-31T03:30:01+02:00"' ) ].
 	^ #( '1' '2' '3' '4' '5' )
@@ -127,7 +129,9 @@ DMNRandomTable >> setRandom: aRandom [
 	isOpen := false.
 	table := DMNDecisionTable new.
 	table hitPolicy: (self oneOf: #( 'UNIQUE' 'UNIQUE' 'ANY' )).
-	kinds := (1 to: (random nextInteger: 3)) collect: [ :index | self oneOf: #( number number boolean string date time timeInZone dateAndTime ) ] as: Array.
+	kinds := (1 to: (random nextInteger: 3))
+		         collect: [ :index | self oneOf: #( number number boolean string date duration time timeInZone dateAndTime ) ]
+		         as: Array.
 	kinds doWithIndex: [ :kind :index | self addInput: kind at: index ].
 	table output: 'Result'.
 	(random nextInteger: 6) timesRepeat: [
@@ -162,16 +166,18 @@ DMNRandomTable >> textsFor: aSymbol [
 	aSymbol = #string ifTrue: [ ^ #( '""' '"a"' '"aa"' '"b"' '"bb"' '"c"' '"d"' ) ].
 	aSymbol = #date ifTrue: [ ^ (1 to: 7) collect: [ :each | 'date("2023-12-31") + duration("P{1}D")' format: { (each - 1) } ] ].
 	aSymbol = #time ifTrue: [
-		^ #( '@"00:00:00"' '@"00:00:01"' '@"11:59:59"' '@"12:00:00"' '@"12:00:00.5"' '@"12:00:01"' '@"17:00:00"' '@"23:59:58"'
-		     '@"23:59:59"' '@"23:59:59.9"' ) ].
+			^ #( '@"00:00:00"' '@"00:00:01"' '@"11:59:59"' '@"12:00:00"' '@"12:00:00.5"' '@"12:00:01"' '@"17:00:00"' '@"23:59:58"'
+			     '@"23:59:59"' '@"23:59:59.9"' ) ].
 	aSymbol = #timeInZone ifTrue: [
-		^ #( '@"00:00:00+18:00"' '@"01:00:00+02:00"' '@"00:00:00Z"' '@"00:00:00"' '@"00:00:01"' '@"12:00:00+02:00"'
-		     '@"14:00:00+02:00"' '@"12:00:00"' '@"17:00:00@Europe/Paris"' '@"23:59:59"' '@"18:59:59-05:00"' '@"19:00:00-05:00"'
-		     '@"23:59:59-18:00"' ) ].
+			^ #( '@"00:00:00+18:00"' '@"01:00:00+02:00"' '@"00:00:00Z"' '@"00:00:00"' '@"00:00:01"' '@"12:00:00+02:00"' '@"14:00:00+02:00"'
+			     '@"12:00:00"' '@"17:00:00@Europe/Paris"' '@"23:59:59"' '@"18:59:59-05:00"' '@"19:00:00-05:00"' '@"23:59:59-18:00"' ) ].
+	aSymbol = #duration ifTrue: [
+		^ #( '@"-PT0.1S"' '@"PT0S"' '@"PT0.4S"' '@"PT0.5S"' '@"PT0.9S"' '@"PT1S"' '@"PT1.1S"' '@"P1D"' '@"P1DT0.1S"' ) ].
 	aSymbol = #dateAndTime ifTrue: [
-		^ #( '@"2024-03-30T23:00:00Z"' '@"2024-03-31T00:30:00Z"' '@"2024-03-31T01:30:00@Europe/Paris"' '@"2024-03-31T00:30:00"'
-		     '@"2024-03-31T03:00:00+02:00"' '@"2024-03-31T01:00:00"' '@"2024-03-31T01:30:00Z"' '@"2024-03-31T03:30:00"'
-		     '@"2024-03-31T03:30:01"' '@"2024-03-31T01:30:01Z"' '@"2024-04-01T00:00:00"' '@"2024-04-01T00:00:00Z"' ) ].
+			^ #( '@"2024-03-30T23:00:00Z"' '@"2024-03-31T00:30:00Z"' '@"2024-03-31T01:30:00@Europe/Paris"'
+			     '@"2024-03-31T00:30:00"' '@"2024-03-31T03:00:00+02:00"' '@"2024-03-31T01:00:00"' '@"2024-03-31T01:30:00Z"'
+			     '@"2024-03-31T03:30:00"' '@"2024-03-31T03:30:01"' '@"2024-03-31T01:30:01Z"' '@"2024-04-01T00:00:00"'
+			     '@"2024-04-01T00:00:00Z"' ) ].
 	^ (1 to: 11) collect: [ :each | each printString , ' / 2' ]
 ]
 
@@ -179,6 +185,7 @@ DMNRandomTable >> textsFor: aSymbol [
 DMNRandomTable >> typeFor: aSymbol [
 
 	aSymbol = #timeInZone ifTrue: [ ^ 'time' ].
+	aSymbol = #duration ifTrue: [ ^ 'days and time duration' ].
 	aSymbol = #dateAndTime ifTrue: [ ^ 'date and time' ].
 	^ aSymbol asString
 ]

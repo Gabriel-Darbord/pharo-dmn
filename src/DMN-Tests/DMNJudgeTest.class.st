@@ -41,18 +41,20 @@ DMNJudgeTest >> testARightValueHasItsReason [
 	#( 'max([true])' 'null' 'true' #leastWithoutOrder '{a: decimal(10, 2), b: string(a)}' '{"a": 10, "b": "10"}'
 	   '{"a": 10, "b": "10.00"}' #textOfNumbersAndLists 'get entries({y: 1, a: 2}).key' '["y", "a"]' '["a", "y"]' #orderOfEntries
 	   'sort([1, null], function(x, y) x < y)' 'null' '[null, 1]' #sortWithoutAnswer 'duration("PT1S") * 0.5'
-	   'seconds 0.5' 'seconds 0' #fractionOfSecond ) groupsOf: 4 atATimeDo: [ :expression :mine :other :selector |
-		self assert: (self reasonFor: expression mine: mine other: other) selector equals: selector ]
+	   'seconds 0.5' 'seconds 0' #fractionOfSecond 'string(@"-PT0.1S")' '"-PT0.1S"' '"-PT1.9S"' #fractionBelowZero )
+		groupsOf: 4
+		atATimeDo: [ :expression :mine :other :selector |
+			self assert: (self reasonFor: expression mine: mine other: other) selector equals: selector ]
 ]
 
 { #category : 'tests' }
 DMNJudgeTest >> testAWrongValueHasNoReason [
 	"The other engine is right in these, and differs in the same way where this project is right."
 
-	#( 'max(1, 2)' 'null' '2' 'min([true])' 'false' 'true' 'sort([2, 1], function(x, y) x < y)' 'null' '[1, 2]' 'get entries({a: 1})'
-	   '[]' '[{"key": "a", "value": 1}]' 'meets([1..2], [2..3])' 'null' 'true' '(some x in [1, 2] satisfies x > 1)'
-	   'null' 'true' '1 in (1, null)' 'null' 'true' 'string([1, 2])' '"[12]"' '"[ 1, 2 ]"' 'duration("PT1S") * 0.5'
-	   'seconds 0.25' 'seconds 0' '[1, 2][item > 1]' '[]' 'null' )
+	#( 'string(@"-PT0.1S")' '"-PT1.9S"' '"-PT0.1S"' '@"PT0.9S" > @"PT0.1S"' 'false' 'true' 'max(1, 2)' 'null' '2' 'min([true])'
+	   'false' 'true' 'sort([2, 1], function(x, y) x < y)' 'null' '[1, 2]' 'get entries({a: 1})' '[]' '[{"key": "a", "value": 1}]'
+	   'meets([1..2], [2..3])' 'null' 'true' '(some x in [1, 2] satisfies x > 1)' 'null' 'true' '1 in (1, null)' 'null' 'true' 'string([1, 2])'
+	   '"[12]"' '"[ 1, 2 ]"' 'duration("PT1S") * 0.5' 'seconds 0.25' 'seconds 0' '[1, 2][item > 1]' '[]' 'null' )
 		groupsOf: 3
 		atATimeDo: [ :expression :mine :other | self assert: (self reasonFor: expression mine: mine other: other) equals: nil ]
 ]

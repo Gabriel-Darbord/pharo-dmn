@@ -196,6 +196,19 @@ DMNJudgeReason class >> filterWithoutAnswer [
 ]
 
 { #category : 'reasons' }
+DMNJudgeReason class >> fractionBelowZero [
+
+	^ self
+		  text:
+		  'Table 72 and 10.3.2.3.7: the text of a duration is that of its number of seconds, and one of -0.1 seconds is -PT0.1S. The other engine adds the fraction to the next whole second below.'
+		  test: [ :difference |
+				  (difference isCallOf: #( 'string' )) and: [
+						  | value |
+						  value := difference partValues last.
+						  (FEELType daysDuration includes: value) and: [ value amount < 0 and: [ difference hasFractionOfSecond ] ] ] ]
+]
+
+{ #category : 'reasons' }
 DMNJudgeReason class >> fractionOfSecond [
 
 	^ self

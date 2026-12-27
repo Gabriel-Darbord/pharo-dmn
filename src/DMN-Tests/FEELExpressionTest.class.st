@@ -68,6 +68,15 @@ FEELExpressionTest >> testDivisionByZeroHasAReason [
 ]
 
 { #category : 'tests' }
+FEELExpressionTest >> testDurationsOfAPartOfASecond [
+	"A clock is compared in whole seconds, and a duration is not."
+
+	#( '@"PT0.9S" > @"PT0.1S"' '@"PT0.5S" > @"PT0S"' '@"PT0.5S" != @"PT0S"' '-@"PT0.5S" != -@"PT1S"' '-@"PT0.5S" < @"PT0S"'
+	   'max([@"PT0.1S", @"PT0.9S"]) = @"PT0.9S"' '@"PT0.5S" in (@"PT0S"..@"PT1S")' '@"PT1.0S" = @"PT1S"' 'not(@"10:00:00.5" > @"10:00:00")'
+	   '@"10:00:00.5" = @"10:00:00"' '@"10:00:00.9" - @"10:00:00" > @"PT0S"' ) do: [ :each | self assert: each gives: true ]
+]
+
+{ #category : 'tests' }
 FEELExpressionTest >> testEveryAndSome [
 
 	self assert: 'every x in [1, 2, 3] satisfies x > 0' gives: true.

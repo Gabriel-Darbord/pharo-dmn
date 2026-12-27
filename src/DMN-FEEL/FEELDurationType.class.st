@@ -57,6 +57,13 @@ FEELDurationType >> negate: aValue [
 	^ aValue class amount: aValue amount negated
 ]
 
+{ #category : 'private' }
+FEELDurationType >> rankOf: aValue beside: another [
+	"A duration is compared as it is: a part of a second is more than nothing."
+
+	^ aValue amount
+]
+
 { #category : 'operations' }
 FEELDurationType >> subtract: left minus: right [
 

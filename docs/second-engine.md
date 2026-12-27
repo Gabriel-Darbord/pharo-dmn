@@ -42,6 +42,7 @@ This list is the text of the methods of `DMNJudgeReason`, and a test compares bo
 - Table 59: a duration times a number is not rounded. The other engine keeps whole seconds only, also when it multiplies again.
 - Table 68 has a filter for a list and for a value that is not null. The other engine takes the list [null] instead of null.
 - Table 68: a number in the brackets after a list picks an element when it is an integer. The other engine drops the fraction.
+- Table 72 and 10.3.2.3.7: the text of a duration is that of its number of seconds, and one of -0.1 seconds is -PT0.1S. The other engine adds the fraction to the next whole second below.
 - Table 72: number reads what grammar rule 37 writes, and 0E+1 is one of them. The other engine writes it, but does not read it.
 - Table 72: the second argument of date and time is a time. 10.3.2.9.4 has no conversion from a date and time.
 - Table 72: the standard does not say how string() writes a value. The test kit has no space after the bracket of a list, and quotes around a string in a list. Zeros at the end do not change a number (10.3.2.3.1).

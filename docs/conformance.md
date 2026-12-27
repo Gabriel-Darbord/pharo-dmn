@@ -53,7 +53,7 @@ A reason alone is not enough, because it could hide a fault of this library. `DM
 
 ## Faults in tables
 
-1,000 random tables are analysed, with numbers, strings, dates, times and other kinds of values. Then every combination of a small set of values is tried on each. The [faults](faults.md) must be the same: none missing, and none too much.
+1,000 random tables are analysed, with numbers, strings, dates, times, durations and booleans. Then every combination of a small set of values is tried on each. The [faults](faults.md) must be the same: none missing, and none too much.
 
 ## Damaged texts
 
@@ -67,7 +67,7 @@ Tests can be too kind. `DMNPlantedFaultTest` puts a fault into the library for a
 - an open end of a range that is read as closed;
 - a name with a space that is cut in two.
 
-The comparison with the second engine must find faults too. Each function of FEEL in turn gives `null`, and some give an empty list. As soon as this changes a value, a difference without a reason must appear. The random expressions never call a few functions, such as `now` and `exp`. The official tests are there for those.
+The comparison with the second engine must find faults too. Each function of FEEL in turn gives `null`, and some give an empty list. Durations are compared in whole seconds only. As soon as this changes a value, a difference without a reason must appear. The random expressions never call a few functions, such as `now` and `exp`. The official tests are there for those.
 
 ## Run the tests
 

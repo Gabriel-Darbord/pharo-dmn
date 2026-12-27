@@ -62,7 +62,7 @@ table analysis doubts first text. "'rules 1 and 2 may overlap. It depends on the
 - a table that is so large that the search stops;
 - a column of times, or of dates with times, whose cells do not share one time zone. Such values have no common order.
 
-The values of such a column are read as if they had the same kind of time zone as the cells. Times are compared in whole seconds, as the standard says, so nothing lies between `23:59:58` and `23:59:59`.
+The values of such a column are read as if they had the same kind of time zone as the cells. Times, and dates with times, are compared in whole seconds, as in the official tests, so nothing lies between `23:59:58` and `23:59:59`. Durations are compared as they are: `PT0.5S` lies between `PT0S` and `PT1S`.
 
 ## How it was checked
 

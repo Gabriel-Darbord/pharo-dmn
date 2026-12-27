@@ -48,10 +48,10 @@ FEELExpressionMaker >> booleanForms [
 		  #( 'true' 'false' ).
 		  #( '<number> <less> <number>' '<number> <more>= <number>' '<number> = <number>' '<number> != <number>' '<string> = <string>'
 		     '<string> <less> <string>' '<date> <less>= <date>' '<moment> <more> <moment>' '<time> <less> <time>' '<duration> <less> <duration>'
-		     '<months> <more>= <months>' '<numbers> = <numbers>' '<context> = <context>' '<boolean> = <boolean>' '(<boolean> and <boolean>)'
-		     '(<boolean> or <boolean>)' 'not(<boolean>)' '<number> between <number> and <number>'
-		     '<number> in <range>' '<number> in (<less> <number>, <more> <number>)' '<number> in <numbers>' '<number> in (<number>, <range>)'
-		     '<date> in [<date>..<date>]' '(some <name> in <numbers> satisfies <let number><boolean>)'
+		     '<duration> = <duration>' '<duration> in (<more>= <duration>)' '<months> <more>= <months>' '<numbers> = <numbers>'
+		     '<context> = <context>' '<boolean> = <boolean>' '(<boolean> and <boolean>)' '(<boolean> or <boolean>)'
+		     'not(<boolean>)' '<number> between <number> and <number>' '<number> in <range>' '<number> in (<less> <number>, <more> <number>)'
+		     '<number> in <numbers>' '<number> in (<number>, <range>)' '<date> in [<date>..<date>]' '(some <name> in <numbers> satisfies <let number><boolean>)'
 		     '(every <name> in <numbers> satisfies <let number><boolean>)' '(every <name> in <strings> satisfies <let string><boolean>)'
 		     'contains(<string>, <string>)' 'starts with(<string>, <string>)' 'ends with(<string>, <string>)'
 		     'matches(<string>, "[a-c]+")' 'matches(<string>, "^A.*$", "i")' 'list contains(<numbers>, <number>)'
@@ -92,10 +92,12 @@ FEELExpressionMaker >> dateForms [
 FEELExpressionMaker >> durationForms [
 
 	^ {
-		  #( 'duration("P1D")' 'duration("PT2H30M")' '@"-PT36H"' 'duration("P1DT12H30M15S")' 'duration("PT0S")' ).
+		  #( 'duration("P1D")' 'duration("PT2H30M")' '@"-PT36H"' 'duration("P1DT12H30M15S")' 'duration("PT0S")' 'duration("PT0.9S")'
+		     '@"-PT0.5S"' ).
 		  #( '(<duration> + <duration>)' '(<duration> - <duration>)' '(<duration> * <number>)' '(<number> * <duration>)'
 		     '(<duration> / 2)' '(<moment> - <moment>)' '(<date> - <date>)' '(<time> - <time>)' 'abs(<duration>)' '-(<duration>)'
-		     'sum(<duration>, <duration>)' '(if <boolean> then <duration> else <duration>)' 'duration(string(<duration>))' ) }
+		     'sum(<duration>, <duration>)' '(if <boolean> then <duration> else <duration>)'
+		     'duration(string(<duration>))' 'max(<duration>, <duration>)' 'min([<duration>, <duration>])' ) }
 ]
 
 { #category : 'private' }

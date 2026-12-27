@@ -35,13 +35,6 @@ FEELMonthsDurationType >> properties [
 	^ #( 'years' #years 'months' #months )
 ]
 
-{ #category : 'private' }
-FEELMonthsDurationType >> secondsOf: aValue beside: another [
-	"A month has no number of seconds, and is compared as it is."
-
-	^ aValue amount
-]
-
 { #category : 'analysis' }
 FEELMonthsDurationType >> valueAt: anInteger like: aValue [
 
