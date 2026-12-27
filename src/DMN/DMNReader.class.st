@@ -131,8 +131,7 @@ DMNReader >> knowledgePartFor: aDMNNode [
 		  self
 			  readRequirement: each
 			  of: aDMNNode
-			  with: #( 'requiredKnowledge' )
-			  do: [ :reference | aDMNNode addKnowledgeReference: reference ] ]
+			  parts: { ('requiredKnowledge' -> [ :reference | aDMNNode addKnowledgeReference: reference ]) } ]
 ]
 
 { #category : 'reading expressions' }
@@ -342,12 +341,7 @@ DMNReader >> readDecision: anXMLElement [
 			{
 				('question' -> [ :each | decision question: each contentString ]).
 				('allowedAnswers' -> [ :each | decision allowedAnswers: each contentString ]).
-				('informationRequirement' -> [ :each |
-					 self
-						 readRequirement: each
-						 of: decision
-						 with: #( 'requiredDecision' 'requiredInput' )
-						 do: [ :reference | decision addInformationReference: reference ] ]).
+				('informationRequirement' -> [ :each | self readInformationRequirement: each of: decision ]).
 				(self knowledgePartFor: decision).
 				('expression' -> [ :each | decision expression: (self readExpression: each in: decision) ]) } , (self unusedParts:
 				 #( 'authorityRequirement' 'supportedObjective' 'impactedPerformanceIndicator' 'decisionMaker' 'decisionOwner' 'usingProcess'
@@ -476,6 +470,14 @@ DMNReader >> readImport: anXMLElement [
 	(self class versions includesKey: (self attribute: 'importType' of: anXMLElement for: import)) ifFalse: [ ^ self ].
 	import importedModel: (loader modelFor: import).
 	model addImport: import
+]
+
+{ #category : 'reading' }
+DMNReader >> readInformationRequirement: anXMLElement of: aDMNDecision [
+
+	self readRequirement: anXMLElement of: aDMNDecision parts: {
+			('requiredDecision' -> [ :reference | aDMNDecision addDecisionReference: reference ]).
+			('requiredInput' -> [ :reference | aDMNDecision addInputReference: reference ]) }
 ]
 
 { #category : 'reading' }
@@ -697,17 +699,20 @@ DMNReader >> readRelation: anXMLElement in: aDMNElement [
 ]
 
 { #category : 'private' }
-DMNReader >> readRequirement: anXMLElement of: aDMNNode with: someNames do: aBlock [
-	"Give the block the reference to the node that is required."
+DMNReader >> readRequirement: anXMLElement of: aDMNNode parts: someAssociations [
+	"Each part is the name of an element and a block that takes its reference. Only one of them may stand there."
 
-	| reference |
+	| found |
+	found := OrderedCollection new.
 	self
 		read: anXMLElement
 		as: (self new: DMNElement in: aDMNNode)
 		attributes: #(  )
-		parts: (someNames collect: [ :name | name -> [ :each | reference := self referenceIn: each for: aDMNNode ] ]).
-	reference ifNil: [ aDMNNode refuse: 'The element {1} does not say what is required' format: { anXMLElement localName } ].
-	aBlock value: reference
+		parts: (someAssociations collect: [ :part |
+				 part key -> [ :each | found add: part value -> (self referenceIn: each for: aDMNNode) ] ]).
+	found ifEmpty: [ aDMNNode refuse: 'The element {1} does not say what is required' format: { anXMLElement localName } ].
+	found size > 1 ifTrue: [ aDMNNode refuse: 'The element {1} requires two things at once' format: { anXMLElement localName } ].
+	found first key value: found first value
 ]
 
 { #category : 'reading expressions' }

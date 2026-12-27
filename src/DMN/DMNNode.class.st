@@ -5,7 +5,8 @@ Instance Variables
 	variableName: the name that stands for my value in expressions. It is my own name in most models
 	typeName: the name of my type, or nil
 	type: a FEELType
-	informationReferences, knowledgeReferences: the texts that point to the nodes I require
+	informationReferences: for each value that I require, the text that points to its node, and whether that must be input data
+	knowledgeReferences: the texts that point to the functions that I require
 	information: the DMNNode that give me values: input data and decisions
 	knowledge: the DMNNode that give me functions
 	isCompiled: nil before my expression is read, false while it is read, and true after
@@ -29,9 +30,15 @@ Class {
 }
 
 { #category : 'reading' }
-DMNNode >> addInformationReference: aString [
+DMNNode >> addDecisionReference: aString [
 
-	informationReferences add: aString
+	informationReferences add: aString -> false
+]
+
+{ #category : 'reading' }
+DMNNode >> addInputReference: aString [
+
+	informationReferences add: aString -> true
 ]
 
 { #category : 'reading' }
@@ -90,6 +97,22 @@ DMNNode >> information [
 	"The input data and the decisions that I require."
 
 	^ information
+]
+
+{ #category : 'private' }
+DMNNode >> informationAt: aReference isInput: aBoolean [
+	"The model says with each reference whether it means input data or a decision."
+
+	| node |
+	node := self model nodeAt: aReference for: self.
+	node isInformation ifFalse: [ self refuse: 'It requires {1} as information, and that is a function' format: { node title } ].
+	node isInput = aBoolean ifFalse: [
+			self refuse: 'It requires {1} as {2}' format: {
+					node title.
+					(aBoolean
+						 ifTrue: [ 'input data' ]
+						 ifFalse: [ 'a decision' ]) } ].
+	^ node
 ]
 
 { #category : 'initialization' }
@@ -199,11 +222,7 @@ DMNNode >> requires: aName [
 DMNNode >> resolveReferences [
 	"Look for the nodes that the texts of the model point to."
 
-	informationReferences do: [ :each |
-		| node |
-		node := self model nodeAt: each for: self.
-		node isInformation ifFalse: [ self refuse: 'It requires {1} as information, and that is a function' format: { node title } ].
-		self require: node ].
+	informationReferences do: [ :each | self require: (self informationAt: each key isInput: each value) ].
 	knowledgeReferences do: [ :each |
 		| node |
 		node := self model nodeAt: each for: self.

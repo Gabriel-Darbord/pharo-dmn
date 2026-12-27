@@ -105,6 +105,20 @@ DMNReaderTest >> testWrongExpressionIsAProblem [
 ]
 
 { #category : 'tests' }
+DMNReaderTest >> testWrongKindOfRequirementIsNamed [
+
+	#( '<requiredDecision href="#_2"/>' 'It requires the input data Age as a decision'
+	   '<requiredInput href="#_3"/>' 'It requires the decision Tax as input data'
+	   '<requiredInput href="#_2"/><requiredDecision href="#_3"/>' 'The element informationRequirement requires two things at once' )
+		pairsDo: [ :requirement :problem |
+				self
+					assert: (self xmlWith:
+							 ('<inputData name="Age" id="_2"><variable name="Age"/></inputData><decision name="Tax" id="_3"><variable name="Tax"/></decision><decision name="Price" id="_1"><variable name="Price"/><informationRequirement>{1}</informationRequirement></decision>'
+								  format: { requirement }))
+					isRefusedWith: 'the decision Price: ' , problem ]
+]
+
+{ #category : 'tests' }
 DMNReaderTest >> testWrongReferenceIsNamed [
 
 	self
